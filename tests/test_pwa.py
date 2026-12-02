@@ -9,7 +9,7 @@ def test_manifest_and_icon_are_served_from_primary_flask_application():
     manifest = manifest_response.get_json()
 
     assert manifest_response.status_code == 200
-    assert manifest["start_url"] == "/#commandCentre"
+    assert manifest["start_url"] == "/m"  # installed app opens the dedicated mobile page
     assert manifest["display"] == "standalone"
     assert manifest["scope"] == "/"
     assert manifest["icons"][0]["src"].startswith("/static/pwa/")

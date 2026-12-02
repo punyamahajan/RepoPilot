@@ -10,7 +10,9 @@ const STATIC_ASSETS = [
   '/static/pwa/icon-192.png',
   '/static/pwa/icon-512.png',
   '/static/command-centre.css',
-  '/static/command-centre.js'
+  '/static/command-centre.js',
+  '/static/mobile.css',
+  '/static/mobile.js'
 ];
 
 self.addEventListener('install', event => {

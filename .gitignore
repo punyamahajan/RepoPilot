@@ -22,3 +22,5 @@ build/
 .codeimpact/.write-probe*
 # Local browser-automation logs.
 .playwright-cli/
+# Deployment secrets
+deploy/.env

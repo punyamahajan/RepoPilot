@@ -1,2 +1,4 @@
 # Windows batch files must keep CRLF line endings on every checkout.
 *.bat text eol=crlf
+# Shell scripts run on Linux servers and must keep LF line endings.
+*.sh text eol=lf

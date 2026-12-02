@@ -44,6 +44,7 @@ ROUTE_POLICY: dict[str, dict[str, str]] = {
     "pwa_manifest": {"*": PUBLIC},
     "pwa_service_worker": {"*": PUBLIC},
     "pwa_offline": {"*": PUBLIC},
+    "mobile_app": {"*": PUBLIC},  # app shell only; data comes from authenticated APIs
     "static": {"*": PUBLIC},
     "serve_assets": {"*": PUBLIC},
     "codeimpact_index": {"*": PUBLIC},  # built React bundle; all data comes from protected APIs

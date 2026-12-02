@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>CodeImpact</title>
+<meta name="description" content="CodeImpact on your phone: impact analyses, repository questions, Watchdog and alerts from the website">
+<meta name="theme-color" content="#0a0f1a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="CodeImpact">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/static/pwa/codeimpact-icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/static/pwa/apple-touch-icon.png">
+<link rel="stylesheet" href="/static/mobile.css">
+<script src="/static/mobile.js" defer></script>
+</head>
+<body class="m-app">
+<div id="mApp" class="m-root">
+  <header class="m-header">
+    <div class="m-header-row">
+      <div class="m-brand"><span class="m-logo" aria-hidden="true"></span><div><strong id="mTitle">Home</strong><small id="mWho">Not signed in</small></div></div>
+      <button class="m-icon-btn" id="mRefresh" type="button" aria-label="Refresh">&#x21bb;</button>
+    </div>
+    <div class="m-banner m-offline" id="mOffline" hidden>Offline — showing nothing until you are back online.</div>
+    <div class="m-banner" id="mUpdate" hidden><span>A new version is ready.</span><button class="m-btn primary small" id="mUpdateApply" type="button">Reload</button></div>
+  </header>
+
+  <main class="m-main">
+    <section class="m-screen" data-screen="home" aria-label="Home"></section>
+    <section class="m-screen" data-screen="analyses" aria-label="Analyses" hidden></section>
+    <section class="m-screen" data-screen="questions" aria-label="Questions" hidden></section>
+    <section class="m-screen" data-screen="alerts" aria-label="Alerts" hidden></section>
+    <section class="m-screen" data-screen="more" aria-label="More" hidden></section>
+  </main>
+
+  <section class="m-detail" id="mDetail" hidden aria-modal="true" role="dialog" aria-labelledby="mDetailTitle">
+    <header class="m-detail-head">
+      <button class="m-icon-btn" id="mBack" type="button" aria-label="Back">&#x2190;</button>
+      <strong id="mDetailTitle">Details</strong>
+    </header>
+    <div class="m-detail-body" id="mDetailBody"></div>
+  </section>
+
+  <nav class="m-tabbar" aria-label="Sections">
+    <button type="button" data-tab="home" aria-current="page">Home</button>
+    <button type="button" data-tab="analyses">Analyses</button>
+    <button type="button" data-tab="questions">Questions</button>
+    <button type="button" data-tab="alerts">Alerts</button>
+    <button type="button" data-tab="more">More</button>
+  </nav>
+</div>
+
+<div class="m-toast" id="mToast" role="status" aria-live="polite"></div>
+
+<dialog class="m-dialog" id="mSignIn" aria-labelledby="mSignInTitle">
+  <form id="mSignInForm" method="dialog">
+    <h2 id="mSignInTitle">Sign in to CodeImpact</h2>
+    <p id="mSignInHelp">Use the account you use on the CodeImpact website.</p>
+    <label>Username<input name="username" autocomplete="username" autocapitalize="none" required maxlength="80"></label>
+    <label>Password<input name="password" type="password" autocomplete="current-password" required minlength="12" maxlength="512"></label>
+    <div class="m-error" id="mSignInError" role="alert"></div>
+    <button class="m-btn primary" type="submit">Sign in</button>
+    <a class="m-link" href="/?full=1" data-full-site>Open the full website instead</a>
+  </form>
+</dialog>
+</body>
+</html>

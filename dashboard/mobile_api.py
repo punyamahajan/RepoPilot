@@ -25,6 +25,7 @@ from codeimpact.observability import configure_json_logging, resource_snapshot
 from codeimpact.operations import ROLES, OperationalStore
 from codeimpact.roi import calculate_roi, calculate_roi_scenarios
 from codeimpact.services import ServiceManager
+from dashboard.mobile_data import ReportIndex, activity_feed, repository_summary, since
 from dashboard.security import is_local_request
 
 
@@ -96,6 +97,7 @@ def create_mobile_blueprint(
         controllers=controllers,
     )
     evaluation_file = Path(evaluation_path).resolve()
+    report_index = ReportIndex(reports_directory)
     limiter = _LoginLimiter()
     bp = Blueprint("mobile_api", __name__, url_prefix=API_PREFIX)
 
@@ -294,8 +296,90 @@ def create_mobile_blueprint(
                 "notifications": {
                     "unread": store.count_unread_notifications(g.mobile_session["user_id"])
                 },
+                "activity_7d": _activity_counts(),
             }
         )
+
+    def _activity_counts():
+        week = since(7)
+        recent = [a for a in report_index.summaries() if a["created_at"] >= week]
+        return {
+            "analyses": len(recent),
+            "high_risk": sum(a["risk"] == "High" for a in recent),
+            "watchdog": sum(a["trigger"] == "watchdog" for a in recent),
+            "questions": store.count_questions_since(week),
+        }
+
+    def _int_arg(name, default, low, high):
+        value = int(request.args.get(name, str(default)))
+        if not low <= value <= high:
+            raise ValueError(f"{name} must be between {low} and {high}.")
+        return value
+
+    @bp.get("/analyses")
+    @require("reports.read")
+    def analyses():
+        try:
+            limit = _int_arg("limit", 50, 1, 200)
+        except (TypeError, ValueError) as exc:
+            return error(str(exc), 400, "validation_error")
+        risk = request.args.get("risk")
+        trigger = request.args.get("trigger")
+        repository = request.args.get("repository")
+        items = report_index.summaries()
+        total = len(items)
+        if risk:
+            items = [a for a in items if a["risk"] == risk]
+        if trigger in {"website", "watchdog"}:
+            items = [a for a in items if a["trigger"] == trigger]
+        if repository:
+            items = [a for a in items if a["repository"] == repository]
+        return ok({"items": items[:limit], "matching": len(items), "total": total})
+
+    @bp.get("/analyses/<report_id>")
+    @require("reports.read")
+    def analysis_detail(report_id: str):
+        try:
+            detail = report_index.detail(report_id)
+        except (OSError, UnicodeError, ValueError):
+            return error("This report could not be read.", 422, "report_unreadable")
+        if detail is None:
+            return error("Analysis not found.", 404, "not_found")
+        return ok(detail)
+
+    @bp.get("/questions")
+    @require("reports.read")
+    def questions():
+        try:
+            limit = _int_arg("limit", 50, 1, 200)
+        except (TypeError, ValueError) as exc:
+            return error(str(exc), 400, "validation_error")
+        return ok({"items": store.list_questions(limit=limit)})
+
+    @bp.get("/questions/<int:question_id>")
+    @require("reports.read")
+    def question_detail(question_id: int):
+        item = store.get_question(question_id)
+        if item is None:
+            return error("Question not found.", 404, "not_found")
+        return ok(item)
+
+    @bp.get("/activity")
+    @require("reports.read")
+    def activity():
+        try:
+            limit = _int_arg("limit", 30, 1, 100)
+        except (TypeError, ValueError) as exc:
+            return error(str(exc), 400, "validation_error")
+        return ok({"items": activity_feed(
+            report_index.summaries(), store.list_questions(limit=limit), store.list_watchdog_jobs(limit=limit),
+            store.list_alerts(limit=min(limit, 200)), store.list_backups(limit=limit), limit=limit)})
+
+    @bp.get("/repositories")
+    @require("reports.read")
+    def repositories():
+        return ok({"items": repository_summary(
+            report_index.summaries(), store.list_questions(limit=200), store.list_monitoring_targets())})
 
     @bp.get("/reports")
     @require("reports.read")

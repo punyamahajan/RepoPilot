@@ -6,3 +6,11 @@
 .mypy_cache
 .ruff_cache
 *.log
+.codeimpact
+output
+.playwright-cli
+*.zip
+*.docx
+deploy/.env
+.env
+**/node_modules

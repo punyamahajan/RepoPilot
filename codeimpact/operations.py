@@ -150,6 +150,18 @@ class OperationalStore:
                     read_at TEXT
                 );
 
+                CREATE TABLE IF NOT EXISTS qa_history (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    question TEXT NOT NULL,
+                    repository TEXT NOT NULL,
+                    asked_by TEXT,
+                    status TEXT NOT NULL,
+                    answers_json TEXT NOT NULL,
+                    sources_json TEXT NOT NULL,
+                    created_at TEXT NOT NULL
+                );
+                CREATE INDEX IF NOT EXISTS idx_qa_history_created ON qa_history(created_at);
+
                 CREATE TABLE IF NOT EXISTS notification_deliveries (
                     notification_id INTEGER NOT NULL REFERENCES notifications(id) ON DELETE CASCADE,
                     channel TEXT NOT NULL,
@@ -552,6 +564,65 @@ class OperationalStore:
         for row in rows:
             summary.setdefault(row["channel"], {})[row["status"]] = row["total"]
         return summary
+
+    # Repository Q&A history ------------------------------------------------------------
+    QA_ANSWER_LIMIT = 8000
+
+    def record_question(self, *, question: str, repository: str, asked_by: str | None,
+                        answers: list[dict[str, Any]], sources: list[str]) -> int:
+        """Persist one question asked on the website with each model's outcome."""
+        if not isinstance(question, str) or not question.strip():
+            raise ValueError("question is required.")
+        cleaned = []
+        for answer in answers[:10]:
+            cleaned.append({
+                "model": str(answer.get("model", ""))[:120],
+                "provider": str(answer.get("provider") or "")[:40] or None,
+                "status": str(answer.get("status", "unknown"))[:40],
+                "response": str(answer.get("response") or "")[: self.QA_ANSWER_LIMIT],
+                "latency_seconds": answer.get("latency_seconds") if isinstance(answer.get("latency_seconds"), (int, float)) else None,
+            })
+        statuses = {item["status"] for item in cleaned}
+        status = "answered" if "answered" in statuses else (cleaned[0]["status"] if cleaned else "unknown")
+        with self.transaction() as connection:
+            cursor = connection.execute(
+                """INSERT INTO qa_history(question,repository,asked_by,status,answers_json,sources_json,created_at)
+                   VALUES (?,?,?,?,?,?,?)""",
+                (question.strip()[:2000], str(repository)[:500], asked_by, status,
+                 json.dumps(cleaned), json.dumps([str(src)[:300] for src in sources[:30]]), _now()),
+            )
+            return int(cursor.lastrowid)
+
+    @staticmethod
+    def _question(row: sqlite3.Row | None, *, full: bool) -> dict[str, Any] | None:
+        if row is None:
+            return None
+        item = {key: row[key] for key in ("id", "question", "repository", "asked_by", "status", "created_at")}
+        answers = json.loads(row["answers_json"])
+        item["models"] = [answer["model"] for answer in answers]
+        item["sources"] = json.loads(row["sources_json"])
+        if full:
+            item["answers"] = answers
+        else:
+            first = next((a for a in answers if a["status"] == "answered"), answers[0] if answers else None)
+            item["preview"] = (first or {}).get("response", "")[:220]
+        return item
+
+    def list_questions(self, *, limit: int = 50) -> list[dict[str, Any]]:
+        if not 1 <= limit <= 200:
+            raise ValueError("limit must be between 1 and 200.")
+        with self._connect() as connection:
+            rows = connection.execute("SELECT * FROM qa_history ORDER BY id DESC LIMIT ?", (limit,)).fetchall()
+        return [self._question(row, full=False) for row in rows]
+
+    def get_question(self, question_id: int) -> dict[str, Any] | None:
+        with self._connect() as connection:
+            row = connection.execute("SELECT * FROM qa_history WHERE id=?", (question_id,)).fetchone()
+        return self._question(row, full=True)
+
+    def count_questions_since(self, since: str) -> int:
+        with self._connect() as connection:
+            return int(connection.execute("SELECT COUNT(*) FROM qa_history WHERE created_at>=?", (since,)).fetchone()[0])
 
     def record_audit(
         self,

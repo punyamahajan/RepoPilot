@@ -1,0 +1,84 @@
+# Standalone cloud deployment: HTTPS proxy + dashboard + Watchdog worker.
+# Does not need Ollama or the RAG services of the local docker-compose.yml.
+#
+#   cp deploy/cloud.env.example deploy/.env      # then edit deploy/.env
+#   docker compose -f deploy/docker-compose.cloud.yml --env-file deploy/.env up -d --build
+#   docker compose -f deploy/docker-compose.cloud.yml --env-file deploy/.env exec dashboard python -m codeimpact.admin create-user admin
+name: codeimpact
+
+x-app: &app
+  image: codeimpact:${CODEIMPACT_RELEASE:-latest}
+  build:
+    context: ..
+    dockerfile: deploy/Dockerfile
+  environment: &app-env
+    CODEIMPACT_AUTH_MODE: required
+    CODEIMPACT_PROXY_HOPS: "1"
+    CODEIMPACT_COOKIE_SECURE: "1"
+    CODEIMPACT_ALLOWED_HOSTS: ${CODEIMPACT_PUBLIC_HOST:?Set CODEIMPACT_PUBLIC_HOST in deploy/.env}
+    CODEIMPACT_RELEASE: ${CODEIMPACT_RELEASE:-latest}
+    CODEIMPACT_BACKUP_MIRROR_DIR: ${CODEIMPACT_BACKUP_MIRROR_DIR:-}
+    CODEIMPACT_ALERT_WEBHOOK_URL: ${CODEIMPACT_ALERT_WEBHOOK_URL:-}
+    CODEIMPACT_ALERT_WEBHOOK_STYLE: ${CODEIMPACT_ALERT_WEBHOOK_STYLE:-json}
+    CODEIMPACT_ALERT_WEBHOOK_TOKEN: ${CODEIMPACT_ALERT_WEBHOOK_TOKEN:-}
+    CODEIMPACT_WATCHDOG_INTERVAL: ${CODEIMPACT_WATCHDOG_INTERVAL:-30}
+  volumes:
+    - state:/app/.codeimpact
+    - keys:/run/codeimpact-keys
+  read_only: true
+  tmpfs:
+    - /tmp
+  security_opt:
+    - no-new-privileges:true
+  cap_drop: [ALL]
+  restart: unless-stopped
+  logging:
+    driver: json-file
+    options: {max-size: "10m", max-file: "5"}
+
+services:
+  dashboard:
+    <<: *app
+    expose: ["5050"]
+    deploy:
+      resources:
+        limits: {cpus: "1.5", memory: 1g}
+
+  watchdog:
+    <<: *app
+    command: ["python", "-m", "codeimpact.worker"]
+    healthcheck:
+      disable: true
+    stop_grace_period: 60s
+    depends_on:
+      dashboard:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits: {cpus: "1.0", memory: 768m}
+
+  proxy:
+    image: caddy:2-alpine
+    environment:
+      CODEIMPACT_PUBLIC_HOST: ${CODEIMPACT_PUBLIC_HOST}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      dashboard:
+        condition: service_healthy
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits: {cpus: "0.5", memory: 256m}
+
+volumes:
+  state:
+  keys:
+  caddy-data:
+  caddy-config:

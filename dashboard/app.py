@@ -12,7 +12,7 @@ from urllib.parse import urlsplit
 
 import markdown
 import requests
-from flask import Flask, jsonify, render_template, request, send_from_directory
+from flask import Flask, g, jsonify, render_template, request, send_from_directory
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # Put the project root before dashboard/ so `app.guardrails` resolves to the
@@ -595,6 +595,10 @@ _PWA_SHELL_FILES = (
     Path(ROOT) / "dashboard" / "static" / "command-centre.js",
     Path(ROOT) / "dashboard" / "static" / "command-centre.css",
     Path(ROOT) / "dashboard" / "templates" / "offline.html",
+    Path(ROOT) / "dashboard" / "templates" / "mobile.html",
+    Path(ROOT) / "dashboard" / "templates" / "_cc_panes.html",
+    Path(ROOT) / "dashboard" / "static" / "mobile.css",
+    Path(ROOT) / "dashboard" / "static" / "mobile.js",
 )
 
 
@@ -623,6 +627,12 @@ def pwa_service_worker():
 @app.get("/offline")
 def pwa_offline():
     return render_template("offline.html")
+
+
+@app.get("/m")
+def mobile_app():
+    """Phone-first operations app. Contains no private data; everything loads after sign-in."""
+    return render_template("mobile.html")
 
 
 OLLAMA_BASE_URL = os.getenv("OLLAMA_BASE_URL", "http://host.docker.internal:11434").rstrip("/")
@@ -851,6 +861,17 @@ def ask():
         "retrieved_chunks": chunks,
         "results": results,
     }
+    # History for the mobile app. Answers and file names only - never prompts or keys.
+    try:
+        viewer = getattr(g, "viewer_session", None)
+        all_sources = list(dict.fromkeys(src for row in results for src in (row.get("sources") or [])))
+        OPS_STORE.record_question(
+            question=question, repository=repository,
+            asked_by=viewer["username"] if viewer else ("local" if getattr(g, "local_request", False) else None),
+            answers=results, sources=all_sources or sources,
+        )
+    except Exception as exc:  # history must never break answering
+        app.logger.warning(f"Could not record question history: {exc}")
     if model != "all" and results:
         payload["response"] = results[0]["response"]
         payload["model"] = results[0]["model"]

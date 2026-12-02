@@ -77,3 +77,15 @@ Phase 1 repairs; durable SQLite store; scrypt auth, sessions, CSRF, rate limit; 
 - `HOW_TO_START.md`: new quick start for existing clones and new computers, machine-specific path removed, sign-in troubleshooting.
 - Known, deliberately unchanged: the repository still tracks a `.venv/` (3,575 files built on another machine) and 10 `.pyc` files. Untracking them would delete the working `.venv` on computers that already have a clone, so it needs a coordinated clean-up with the repository owner.
 - Dashboard refuses to start when port 5050 is already in use.
+
+## Mobile app page and Google Cloud deployment (2026-12-03)
+
+| Item | Status |
+|---|---|
+| Mobile companion app `/m`: Home (week summary, Watchdog, repositories, recent activity), Analyses (filters, readable detail: what could break, tests to run, fix steps, AI review), Questions (website Q&A history), Alerts, More (Watchdog, health, account). Standalone page and script; server data rendered with textContent only | Implemented, automatically tested (`tests/test_mobile_page.py`, `codeimpact/tests/test_mobile_companion_api.py`) and **checked signed-in in a real browser at 390 px** on the Windows host: all five tabs, analysis detail, Back button, no horizontal overflow, no errors |
+| Automatic switch to `/m` on screens <= 768 px and in the installed app, "full website" override remembered; manifest `start_url` = `/m` | Implemented and tested (contract tests) |
+| Production image `deploy/Dockerfile`: multi-stage, non-root, tini, `/ready` health check, slim cloud requirements (no chromadb/numpy/test tools) | Implemented; slim dependency set verified by running the app and an analysis with those packages blocked; **image not built here (no Docker)** |
+| `deploy/docker-compose.cloud.yml`: Caddy HTTPS + dashboard + Watchdog, login required, read-only containers, dropped capabilities, resource limits, named volumes | Implemented and statically tested (`tests/test_deployment_config.py`); **not run** |
+| `deploy/GOOGLE_CLOUD.md` + `deploy/gcp/setup-vm.sh`: project, static IP, firewall, VM, Docker, start, admin, daily disk snapshots, updates | Written; script syntax-checked; **not executed - needs the owner's Google Cloud account** |
+| Website Q&A history saved for the mobile app (question, repository, per-model answer up to 8,000 chars, source file names; no prompts, excerpts or keys) | Implemented and tested |
+| Existing test changed | `tests/test_pwa.py`: expected `start_url` updated from `/#commandCentre` to `/m` (intended behaviour change) |

@@ -1,0 +1,13 @@
+# Runtime dependencies of the deployed dashboard and Watchdog worker only.
+# Not included (not usable or not needed in the cloud image):
+#   chromadb  - semantic index needs Ollama embeddings; analysis falls back to graph/keyword evidence
+#   numpy, uvicorn, pytest, httpx - evaluation tooling, dev FastAPI server and tests
+flask==3.0.3
+requests==2.32.3
+gunicorn==23.0.0
+Markdown==3.7
+psutil==6.0.0
+fastapi==0.115.12
+langchain-core==0.3.75
+cryptography==44.0.3
+keyring==25.6.0

@@ -3,7 +3,7 @@
   "short_name": "CodeImpact",
   "description": "Repository change intelligence, monitoring, alerts, services, and recovery.",
   "id": "/#commandCentre",
-  "start_url": "/#commandCentre",
+  "start_url": "/m",
   "scope": "/",
   "display": "standalone",
   "background_color": "#0a0f1a",

@@ -3,6 +3,11 @@
 This covers running the primary Flask application for people other than the person
 sitting at the machine. For local single-user use, `HOW_TO_START.md` still applies.
 
+> **Google Cloud:** follow `deploy/GOOGLE_CLOUD.md` (one Compute Engine VM running
+> `deploy/docker-compose.cloud.yml`: Caddy HTTPS + dashboard + Watchdog, no Ollama needed).
+> **Phones:** the dedicated mobile app is at `/m`; narrow screens and the installed app open it
+> automatically, and "Open the full website" switches back.
+
 ## 1. Security model
 
 | Request type | What it gets |

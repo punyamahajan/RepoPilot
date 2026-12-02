@@ -1,0 +1,15 @@
+<div class="cc-toast" id="ccToast" role="status" aria-live="polite"></div>
+
+<dialog class="cc-dialog" id="ccAuthDialog" aria-labelledby="ccAuthTitle">
+  <div class="cc-dialog-body">
+    <h2 id="ccAuthTitle">Sign in to operations</h2>
+    <p id="ccAuthHelp">Use an authorized CodeImpact account.</p>
+    <form id="ccAuthForm">
+      <label class="cc-field"><span>Username</span><input name="username" autocomplete="username" required maxlength="80"></label>
+      <label class="cc-field"><span>Password</span><input name="password" type="password" autocomplete="current-password" required minlength="12" maxlength="512"></label>
+      <div class="cc-auth-error" id="ccAuthError" role="alert"></div>
+      <button class="cc-btn primary" type="submit">Continue</button>
+    </form>
+    <a class="cc-dialog-mobile" href="/m" onclick="try{localStorage.setItem('ci-ui','mobile')}catch(e){}">Use the mobile app view</a>
+  </div>
+</dialog>

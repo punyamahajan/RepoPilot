@@ -20,3 +20,6 @@
 @media(min-width:900px){.cc-body{padding:22px}.cc-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.cc-grid.four{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:680px){.cc-head{align-items:flex-start}.cc-connection{max-width:46%;overflow:hidden;text-overflow:ellipsis}.cc-grid,.cc-grid.four{grid-template-columns:1fr 1fr}.cc-form{grid-template-columns:1fr}.cc-row{flex-direction:column}.cc-row-actions{justify-content:flex-start}.cc-wide{grid-column:1/-1}}
 @media(max-width:420px){.cc-grid,.cc-grid.four{grid-template-columns:1fr}.cc-wide{grid-column:auto}.cc-body{padding:13px}.cc-head{padding:15px}.cc-value{font-size:22px}}
+.cc-dialog-mobile{display:none;margin-top:14px;text-align:center;color:#9fb0c8;font-size:13px;text-decoration:underline}
+@media(max-width:768px){.cc-dialog-mobile{display:block}}
+.m-app .cc-dialog-mobile{display:none}

@@ -42,6 +42,8 @@ git checkout feature/unified-mobile-integration
    `.venv` does not work on this computer, rename or delete that folder and run it again.
 2. Run **`start.bat`**. It opens the Watchdog worker in its own window and starts the
    dashboard. Open http://127.0.0.1:5050/#commandCentre and sign in.
+   The phone-optimised app is at http://127.0.0.1:5050/m (narrow screens are sent there
+   automatically; use "Open the full website" to switch back).
 3. Optional: `.venv\Scripts\python.exe -m pytest -q` - all tests should pass; the 12
    browser tests are skipped unless Playwright is installed
    (`powershell -ExecutionPolicy Bypass -File deploy\verify_browser.ps1` runs them).
