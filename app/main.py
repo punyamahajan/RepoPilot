@@ -226,4 +226,5 @@ def ask():
 
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5000, debug=True)
+    # Local only: debug mode exposes the Werkzeug debugger. Docker uses gunicorn instead.
+    app.run(host=os.getenv("BIND_HOST", "127.0.0.1"), port=5000, debug=True)

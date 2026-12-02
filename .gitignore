@@ -12,4 +12,5 @@ build/
 .codeimpact/chroma/
 .codeimpact/repos/
 .codeimpact/credentials.json
+.codeimpact/credentials.enc
 .codeimpact/*.tmp

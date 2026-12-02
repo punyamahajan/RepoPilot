@@ -4,11 +4,13 @@ No analyzed code is imported or executed. Symlinks and ignored files are exclude
 """
 
 import ast
+import functools
 import hashlib
 import os
 from pathlib import Path, PurePosixPath
 import re
 import subprocess
+import threading
 
 
 EXTENSIONS = {'.py', '.js', '.jsx', '.ts', '.tsx', '.mjs', '.cjs', '.java', '.go',
@@ -58,6 +60,26 @@ def resolve_ref(root, ref):
     return git(root, 'rev-parse', '--verify', f'{ref}^{{commit}}').strip()
 
 
+# Per-file read cache: (repository root, path) -> (size, mtime_ns, text). Every Ask, repository
+# lookup, analysis and watcher tick scans the repository, so unchanged files are not re-read.
+_READ_CACHE = {}
+_READ_LOCK = threading.Lock()
+
+
+def _read(root, path, target, stat):
+    key = (str(root), path)
+    with _READ_LOCK:
+        cached = _READ_CACHE.get(key)
+    if cached and cached[:2] == (stat.st_size, stat.st_mtime_ns):
+        return cached[2]
+    text = target.read_text(encoding='utf-8-sig')
+    with _READ_LOCK:
+        if len(_READ_CACHE) > 20000:
+            _READ_CACHE.clear()
+        _READ_CACHE[key] = (stat.st_size, stat.st_mtime_ns, text)
+    return text
+
+
 def snapshot(root):
     root = Path(root).resolve()
     if not root.is_dir():
@@ -81,10 +103,11 @@ def snapshot(root):
             if target.is_symlink() or not target.resolve().is_relative_to(root):
                 skipped.append({'file': path, 'reason': 'symlink or outside repository'})
                 continue
-            if target.stat().st_size > MAX_BYTES or len(files) >= MAX_FILES:
+            stat = target.stat()
+            if stat.st_size > MAX_BYTES or len(files) >= MAX_FILES:
                 skipped.append({'file': path, 'reason': 'size or file-count limit'})
                 continue
-            text = target.read_text(encoding='utf-8-sig')
+            text = _read(root, path, target, stat)
             if '\x00' in text:
                 skipped.append({'file': path, 'reason': 'binary content'})
                 continue
@@ -152,6 +175,12 @@ def kind(path):
 
 
 def chunks_for_file(path, text):
+    """Line-addressed chunks of one file (cached: the same file is chunked many times per analysis)."""
+    return [dict(chunk) for chunk in _chunks(path, text)]
+
+
+@functools.lru_cache(maxsize=8192)
+def _chunks(path, text):
     lines = text.splitlines()
     boundaries = [(1, len(lines), '')]
     if path.endswith('.py'):
@@ -184,4 +213,4 @@ def chunks_for_file(path, text):
             chunks.append({'id': hashlib.sha256(key.encode()).hexdigest(), 'file': path,
                            'start': offset, 'end': stop, 'symbol': symbol,
                            'kind': kind(path), 'text': excerpt})
-    return chunks
+    return tuple(chunks)

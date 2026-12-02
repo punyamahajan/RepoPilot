@@ -129,15 +129,65 @@ a{color:var(--accent);text-decoration:none}
 .ci-field{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:13px var(--mono);outline:none;transition:border-color .2s,box-shadow .2s}
 .ci-field:focus{border-color:var(--motion-yellow);box-shadow:0 0 0 2px rgba(251,213,9,0.2)}
 .ci-label{display:flex;flex-direction:column;gap:6px;font-size:12px;color:#94a3b8;min-width:0}
-.settings-grid{display:grid;grid-template-columns:minmax(160px,1fr) minmax(200px,1.3fr) minmax(200px,1.3fr) minmax(220px,1.4fr);gap:14px;align-items:end}
+.settings-grid{display:grid;grid-template-columns:minmax(150px,1fr) minmax(180px,1.2fr) minmax(180px,1.2fr) minmax(190px,1.2fr) minmax(220px,1.4fr);gap:14px;align-items:end}
 .settings-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}
 .settings-actions .btn{flex:none}
 .model-pick{display:flex;gap:8px}
 .remote-repo-row{display:grid;grid-template-columns:minmax(220px,2fr) minmax(120px,.8fr) minmax(160px,1fr) auto;gap:12px;align-items:end;margin-top:18px;padding-top:18px;border-top:1px dashed var(--line)}
 .remote-repo-row .btn{flex:none;white-space:nowrap}
+.plain-summary{padding:16px 18px;border-radius:10px;background:rgba(251,213,9,0.07);border:1px solid rgba(251,213,9,0.35);color:var(--ink);font-size:14px;line-height:1.6;margin-bottom:18px}
+.plain-summary .ps-head{display:flex;gap:8px;align-items:center;margin-bottom:6px;font:700 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--motion-yellow)}
+.source-tag{font:600 10px var(--mono);padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted);text-transform:none;letter-spacing:0}
+.ripple{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:18px}
+.ripple-col{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px;min-width:0}
+.ripple-col h4{font:700 12px var(--mono);color:var(--ink);margin:0 0 4px;display:flex;justify-content:space-between;gap:8px}
+.ripple-col>p{font-size:11.5px;color:var(--muted);margin:0 0 10px}
+.ripple-card{display:block;width:100%;text-align:left;background:var(--bg);border:1px solid var(--line);border-left:3px solid var(--line);border-radius:8px;padding:8px 10px;margin-bottom:6px;color:var(--ink);cursor:pointer;font:13px var(--font)}
+.ripple-card:hover{border-color:var(--motion-yellow)}
+.ripple-card.chosen{background:rgba(251,213,9,0.10);border-color:var(--motion-yellow)}
+.ripple-card.high{border-left-color:var(--high)}.ripple-card.medium{border-left-color:var(--medium)}.ripple-card.low{border-left-color:var(--low)}
+.ripple-card .rc-top{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.ripple-card strong{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ripple-card small{display:block;color:var(--muted);font:11px var(--mono);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px}
+.ripple-card .rc-why{display:block;color:#b0bec5;font-size:12px;margin-top:4px;line-height:1.45}
+.ripple-more{width:100%;background:none;border:1px dashed var(--line);color:var(--muted);border-radius:8px;padding:6px;cursor:pointer;font:12px var(--mono)}
+.explain-pane{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px 18px;font-size:13.5px;color:#cbd5e1;line-height:1.6}
+.explain-pane h3{font-size:15px;color:var(--ink);margin:0 0 6px}
+.explain-pane h4{font:700 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--motion-yellow);margin:14px 0 6px}
+.explain-pane ol{margin:0;padding-left:20px}.explain-pane li{margin-bottom:4px}
+.explain-pane pre{margin:6px 0 0;font-size:12px;color:#8b949e;max-height:160px;overflow:auto;background:var(--bg);padding:8px;border-radius:6px}
+.reason-card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:10px;font-size:13.5px;color:#cbd5e1;line-height:1.6}
+.reason-card .rc-title{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:6px}
+.reason-card code{color:var(--ink)}
+.reason-card .label{font:700 10.5px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);display:block;margin-top:8px}
+.reason-card ul{margin:4px 0 0;padding-left:18px}
+.reason-card pre{margin:8px 0 0;font-size:12px}
+@media(max-width:900px){.ripple{grid-template-columns:1fr}}
 .cloned-list{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .cloned-list button{background:rgba(255,255,255,0.04);border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:4px 12px;font:12px var(--mono);cursor:pointer}
 .cloned-list button:hover{border-color:var(--motion-yellow)}
+.cloned-list .clone-chip{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.cloned-list .clone-chip button{border:0;border-radius:0}
+.cloned-list .clone-chip .clone-remove{padding:4px 10px;color:var(--muted);border-left:1px solid var(--line)}
+.cloned-list .clone-chip .clone-remove:hover{color:var(--danger)}
+.inline-status{font:12px var(--mono);color:var(--muted);min-height:16px}
+.inline-status.error{color:var(--danger)}
+.report-nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.report-nav a{padding:6px 12px;border:1px solid var(--line);border-radius:6px;color:var(--muted);font:700 12px var(--mono);text-decoration:none}
+.report-nav a:hover{border-color:var(--motion-yellow);color:var(--ink)}
+.report-block{margin-top:28px;scroll-margin-top:90px}
+.report-block>h3.block-title{font:700 13px var(--mono);color:var(--motion-yellow);text-transform:uppercase;letter-spacing:.06em;margin:0 0 12px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.report-meta{color:var(--muted);font:12px var(--mono);margin-top:4px}
+.report-history{max-width:340px}
+.answer-box .md-code{background:#0b0f19;border:1px solid var(--line);border-radius:6px;padding:8px 10px;margin:6px 0;white-space:pre;overflow:auto;font:12px var(--mono)}
+.answer-box code{font:12px var(--mono);background:rgba(255,255,255,0.06);padding:1px 4px;border-radius:4px}
+.answer-box ul{margin:4px 0;padding-left:18px}
+.answer-box.md{white-space:normal}
+.answer-box.md p{margin:0 0 8px}
+.source-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.source-chips span{font:11px var(--mono);border:1px solid var(--line);border-radius:999px;padding:2px 8px;color:var(--muted)}
+.discarded{margin-top:10px;font-size:12.5px;color:var(--muted)}
+.discarded li{margin:6px 0}
 @media(max-width:1080px){.settings-grid,.remote-repo-row{grid-template-columns:1fr 1fr}}
 @media(max-width:640px){.settings-grid,.remote-repo-row{grid-template-columns:1fr}}
 .qa-panel textarea:focus,.impact-panel textarea:focus{border-color:var(--motion-yellow);box-shadow:0 0 0 2px rgba(251,213,9,0.2)}
@@ -440,8 +490,8 @@ summary{cursor:pointer;font-weight:600;color:#94a3b8}
     <div class="plus-terminal-body" style="padding-top:0">
       <div class="remote-repo-row">
         <label class="ci-label">Live repository URL<input type="url" id="remoteRepoUrl" class="ci-field" placeholder="https://github.com/owner/repo" autocomplete="off" spellcheck="false"></label>
-        <label class="ci-label">Branch (optional)<input type="text" id="remoteRepoBranch" class="ci-field" placeholder="default branch" autocomplete="off" spellcheck="false"></label>
-        <label class="ci-label">Access token (private repos only)<input type="password" id="remoteRepoToken" class="ci-field" placeholder="not stored" autocomplete="off"></label>
+        <label class="ci-label"><span>Branch <span id="remoteBranchHint" style="color:var(--muted)"></span></span><select id="remoteRepoBranch" class="ci-field"><option value="">Default branch</option></select></label>
+        <label class="ci-label">Access token (private repos only)<input type="password" id="remoteRepoToken" class="ci-field" placeholder="not stored" autocomplete="new-password"></label>
         <button class="btn btn-primary" id="remoteRepoBtn" type="button"><span class="spinner" aria-hidden="true"></span><span class="button-label">Clone &amp; Analyze</span></button>
       </div>
       <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin-top:10px">
@@ -484,13 +534,14 @@ summary{cursor:pointer;font-weight:600;color:#94a3b8}
       </div>
       <div class="settings-grid">
         <label class="ci-label">Provider<select id="llmProvider" class="ci-field"></select></label>
-        <label class="ci-label">API key<input type="password" id="llmApiKey" class="ci-field" placeholder="Paste key" autocomplete="off" spellcheck="false"></label>
+        <label class="ci-label">API key<input type="password" id="llmApiKey" class="ci-field" placeholder="Paste key" autocomplete="new-password" spellcheck="false"></label>
         <label class="ci-label" id="llmBaseUrlWrap">Base URL<input type="url" id="llmBaseUrl" class="ci-field" placeholder="https://…" autocomplete="off" spellcheck="false"></label>
+        <label class="ci-label">Recommended models<select id="llmRecommended" class="ci-field"><option value="">Pick a recommended model…</option></select></label>
         <label class="ci-label">Model<span class="model-pick"><input type="text" id="llmModel" class="ci-field" list="llmModelList" placeholder="e.g. gpt-4o-mini" autocomplete="off" spellcheck="false"><button class="btn btn-secondary" id="llmLoadModels" type="button" title="List models available to this key">List</button></span><datalist id="llmModelList"></datalist></label>
       </div>
       <div class="settings-actions">
         <button class="btn btn-primary" id="llmSave" type="button"><span class="spinner" aria-hidden="true"></span><span class="button-label">Save &amp; Use</span></button>
-        <label style="font-size:13px;color:#94a3b8;display:flex;gap:6px;align-items:center"><input type="checkbox" id="llmRemember"> Remember on this computer</label>
+        <label style="font-size:13px;color:#94a3b8;display:flex;gap:6px;align-items:center"><input type="checkbox" id="llmRemember"> Remember on this computer (encrypted)</label>
         <button class="btn btn-secondary" id="llmForget" type="button">Forget key</button>
         <small id="llmStatus" style="color:var(--muted);font-family:var(--mono);font-size:12px"></small>
       </div>
@@ -570,11 +621,13 @@ summary{cursor:pointer;font-weight:600;color:#94a3b8}
         <div class="options-row">
           <label><input type="checkbox" id="impactSemantic" checked> Semantic retrieval</label>
           <label><input type="checkbox" id="impactLlm" checked> AI reasoning</label>
+          <label title="Re-analyze automatically (graph and keyword evidence, no AI) a few seconds after files in the active repository change. Compares against HEAD."><input type="checkbox" id="impactWatch"> Watch repository</label>
         </div>
         <div class="run-row">
-          <select id="impactModel" class="motion-input" style="width:auto"><option value="active" selected>Model settings choice</option><option value="codellama">Code Llama</option><option value="qwen2.5-coder">Qwen2.5 Coder</option><option value="starcoder2">StarCoder2</option></select>
+          <select id="impactModel" class="motion-input" style="width:auto"><option value="active" selected>Model settings choice</option>{% for m in models %}<option value="{{ m }}">{{ m }} (local benchmark)</option>{% endfor %}</select>
           <button class="btn btn-primary" id="analyzeBtn" type="button"><span class="spinner" aria-hidden="true"></span><span class="button-label">Analyze Impact</span></button>
         </div>
+        <div class="inline-status" id="impactStatus" role="status" aria-live="polite"></div>
         <p style="font-size:11px;color:var(--muted);font-family:var(--mono)">Read-only analysis. Suggested fixes are never applied automatically.</p>
       </div>
     </section>
@@ -597,20 +650,24 @@ summary{cursor:pointer;font-weight:600;color:#94a3b8}
           <span class="ui-kicker"><span class="ui-kicker-prefix">&gt;</span>Change Impact Report</span>
           <h2 id="impactTitle" style="font-size:22px;color:#fff">Impact Report</h2>
           <p id="impactSummary" style="color:var(--muted);font-size:13px;margin-top:4px"></p>
+          <p id="impactMeta" class="report-meta"></p>
         </div>
-        <a class="btn btn-secondary" id="exportBtn" style="display:none">⬇ Export</a>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <label class="ci-label report-history">Recent reports<select id="reportHistory" class="ci-field"></select></label>
+          <a class="btn btn-secondary" id="exportBtn" style="display:none">⬇ Export</a>
+        </div>
       </div>
       <div class="result-stats" id="impactStats"></div>
-      <div class="report-sub-tabs ui-adapt-switcher" id="impactTabs">
-        <button class="sel" data-tab="impactMap">Impact Map</button>
-        <button data-tab="impactTests">Tests &amp; Fixes</button>
-        <button data-tab="impactAi">AI Reasoning</button>
-        <button data-tab="impactEvidence">Source Evidence</button>
-      </div>
-      <div id="impactMap"></div>
-      <div id="impactTests" style="display:none"></div>
-      <div id="impactAi" style="display:none"></div>
-      <div id="impactEvidence" style="display:none"></div>
+      <nav class="report-nav" aria-label="Report sections">
+        <a href="#impactMapBlock">Impact Map</a>
+        <a href="#impactTestsBlock">Tests &amp; Fixes</a>
+        <a href="#impactAiBlock">AI Reasoning</a>
+        <a href="#impactEvidenceBlock">Source Evidence</a>
+      </nav>
+      <section class="report-block" id="impactMapBlock" style="margin-top:0"><h3 class="block-title">Impact map</h3><div id="impactMap"></div></section>
+      <section class="report-block" id="impactTestsBlock"><h3 class="block-title">Tests &amp; fixes</h3><div id="impactTests"></div></section>
+      <section class="report-block" id="impactAiBlock"><h3 class="block-title">AI reasoning</h3><div id="impactAi"></div></section>
+      <section class="report-block" id="impactEvidenceBlock"><details><summary class="block-title" style="cursor:pointer;font:700 13px var(--mono);color:var(--motion-yellow);text-transform:uppercase;letter-spacing:.06em">Source evidence <span id="impactEvidenceCount" style="color:var(--muted)"></span></summary><div id="impactEvidence" style="margin-top:12px"></div></details></section>
     </div>
   </section>
 
@@ -1401,6 +1458,27 @@ const observer=new IntersectionObserver(entries=>{
 function escapeHtml(str){return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#039;')}
 const askBtn=document.getElementById('ask'),questionInput=document.getElementById('question'),compareTbody=document.getElementById('comparisonTbody'),contextPre=document.getElementById('context'),timerSpan=document.getElementById('compareTimer'),elapsedSecs=document.getElementById('elapsedSecs'),statusPill=document.getElementById('compareStatusPill');
 let timerInterval=null;
+/* Small, safe Markdown subset for model answers: everything is escaped first, then only
+   code blocks, inline code, bold and bullet lists are turned into tags. */
+function renderAnswer(text){
+  const blocks=[];
+  const body=String(text).replace(/```[\w+-]*\n?([\s\S]*?)```/g,(_,code)=>{blocks.push(code.replace(/\n$/,''));return `\u0000${blocks.length-1}\u0000`});
+  const inline=s=>escapeHtml(s).replace(/`([^`\n]+)`/g,'<code>$1</code>').replace(/\*\*([^*\n]+)\*\*/g,'<strong>$1</strong>');
+  const bullet=/^\s*(?:[-*]|\d+\.)\s+/;
+  const html=body.split(/\n{2,}/).map(par=>{
+    if(/^\u0000\d+\u0000$/.test(par.trim()))return par.trim();
+    const lines=par.split('\n').filter(l=>l.trim());
+    if(!lines.length)return '';
+    if(lines.every(l=>bullet.test(l)))return '<ul>'+lines.map(l=>`<li>${inline(l.replace(bullet,''))}</li>`).join('')+'</ul>';
+    return '<p>'+lines.map(inline).join('<br>')+'</p>';
+  }).join('');
+  return html.replace(/\u0000(\d+)\u0000/g,(_,i)=>`<div class="md-code">${escapeHtml(blocks[+i])}</div>`);
+}
+function sourceChips(d){
+  const seen=new Set(),chips=[];
+  (d.retrieval_matches||[]).forEach(x=>{const k=`${x.file}:${x.start}-${x.end}`;if(!seen.has(k)){seen.add(k);chips.push(`<span title="${escapeHtml(x.retrieval||'keyword')} match">${escapeHtml(k)}</span>`)}});
+  return chips.length?`<div class="source-chips" aria-label="Sources">${chips.join('')}</div>`:'';
+}
 function compareRow(m){let row=compareTbody.querySelector(`tr[data-compare-model="${CSS.escape(m)}"]`);if(!row){row=document.createElement('tr');row.dataset.compareModel=m;compareTbody.appendChild(row)}return row}
 askBtn.onclick=async()=>{
   const question=(questionInput.value||'').trim();if(!question){questionInput.focus();return}
@@ -1426,7 +1504,7 @@ askBtn.onclick=async()=>{
       const r=await fetch('/api/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question,model:t.model,repository:currentRepo})});
       const ct=r.headers.get('content-type')||'';const txt=await r.text();let d;if(ct.includes('application/json'))d=JSON.parse(txt);else throw Error(`Server error (${r.status})`);if(!r.ok)throw Error(d.error||r.statusText);
       const row=compareRow(m);const c=colorByModel[m]||'#6366f1';const failed=d.status==='error';
-      row.innerHTML=`<td><span class="model-name"><span class="model-dot" style="background:${c}"></span>${escapeHtml(m)}</span></td><td><span class="badge ${failed?'badge-error':'badge-ok'}">${failed?'Error':(d.latency_seconds!==undefined?Number(d.latency_seconds).toFixed(2)+'s':'Done')}</span></td><td><div class="answer-box${failed?' error':''}">${escapeHtml(d.response||'(Empty)')}</div></td>`;
+      row.innerHTML=`<td><span class="model-name"><span class="model-dot" style="background:${c}"></span>${escapeHtml(m)}</span></td><td><span class="badge ${failed?'badge-error':'badge-ok'}">${failed?'Error':(d.latency_seconds!==undefined?Number(d.latency_seconds).toFixed(2)+'s':'Done')}</span></td><td><div class="answer-box${failed?' error':' md'}">${failed?escapeHtml(d.response||'(Empty)'):renderAnswer(d.response||'(Empty)')+sourceChips(d)}</div></td>`;
       const chunks=d.retrieved_chunks||[];if(chunks.length){contextPre.textContent=chunks.join('\n\n');document.getElementById('contextDetails').open=true}if(!failed)ok=true;
     }catch(e){const row=compareRow(m);row.innerHTML=`<td><span class="model-name"><span class="model-dot"></span>${escapeHtml(m)}</span></td><td><span class="badge badge-error">Error</span></td><td><div class="answer-box error"></div></td>`;row.querySelector('.answer-box').textContent='Error: '+e.message}
     finally{done++;statusPill.textContent=done<total?`${done}/${total}`:(ok?'Done':'Error');if(done>=total){statusPill.className='badge '+(ok?'badge-ok':'badge-error')}}
@@ -1449,8 +1527,19 @@ function renderActiveLlm(a){
   syncProviderFields();
   const opt=document.querySelector('#impactModel option[value="active"]');if(opt)opt.textContent=`${a.model} (Model settings)`;
 }
+function fillRecommended(){
+  const p=llmProviders.find(x=>x.id===llmEl('llmProvider').value);const sel=llmEl('llmRecommended');
+  const list=(p&&p.recommended)||[];
+  sel.innerHTML=`<option value="">${list.length?'Pick a recommended model…':'No suggestions: use List or type a model'}</option>`+list.map(m=>`<option value="${escapeHtml(m.id)}">${escapeHtml(m.id)} · ${escapeHtml(m.note)}</option>`).join('');
+  sel.value=list.some(m=>m.id===llmEl('llmModel').value)?llmEl('llmModel').value:'';
+  const listed=[...llmEl('llmModelList').options].map(o=>o.value);
+  llmEl('llmModelList').innerHTML=[...new Set([...list.map(m=>m.id),...listed])].map(m=>`<option value="${escapeHtml(m)}">`).join('');
+}
+llmEl('llmRecommended').addEventListener('change',e=>{if(e.target.value)llmEl('llmModel').value=e.target.value});
+llmEl('llmModel').addEventListener('input',()=>{const sel=llmEl('llmRecommended');sel.value=[...sel.options].some(o=>o.value&&o.value===llmEl('llmModel').value)?llmEl('llmModel').value:''});
 function syncProviderFields(){
   const p=llmProviders.find(x=>x.id===llmEl('llmProvider').value);if(!p)return;
+  fillRecommended();
   llmEl('llmBaseUrlWrap').style.display=(p.id==='ollama'||p.id==='custom')?'':'none';
   if(!llmEl('llmBaseUrl').value||(activeLlm&&activeLlm.provider!==p.id))llmEl('llmBaseUrl').value=p.base_url||'';
   llmEl('llmApiKey').disabled=p.id==='ollama';
@@ -1470,7 +1559,8 @@ function llmFormPayload(){
   return {provider,api_key:llmEl('llmApiKey').value.trim(),model:llmEl('llmModel').value.trim(),
           base_url:(p&&baseUrl===p.base_url)?'':baseUrl,remember:llmEl('llmRemember').checked};
 }
-llmEl('llmProvider').addEventListener('change',()=>{llmEl('llmModel').value='';llmEl('llmModelList').innerHTML='';
+llmEl('llmProvider').addEventListener('change',()=>{llmEl('llmModelList').innerHTML='';
+  const rec=(llmProviders.find(x=>x.id===llmEl('llmProvider').value)||{}).recommended||[];llmEl('llmModel').value=rec.length?rec[0].id:'';
   const p=llmProviders.find(x=>x.id===llmEl('llmProvider').value);llmEl('llmBaseUrl').value=p?p.base_url:'';
   llmEl('llmApiKey').placeholder=(activeLlm&&activeLlm.provider===llmEl('llmProvider').value&&activeLlm.has_key)?`Saved key ${activeLlm.key_hint} (leave blank to keep)`:(p&&p.needs_key?'Paste key':'Optional');
   syncProviderFields()});
@@ -1479,7 +1569,7 @@ llmEl('llmLoadModels').onclick=async()=>{
   try{
     const r=await fetch('/api/llm/models',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(llmFormPayload())});
     const d=await r.json();if(!r.ok)throw Error(d.error||r.statusText);
-    llmEl('llmModelList').innerHTML=d.models.map(m=>`<option value="${escapeHtml(m)}">`).join('');
+    llmEl('llmModelList').innerHTML=d.models.map(m=>`<option value="${escapeHtml(m)}">`).join('');fillRecommended();
     setLlmStatus(`${d.models.length} models available. Type to filter, or enter any model name.`);
     if(!llmEl('llmModel').value&&d.models.length)llmEl('llmModel').value=d.models[0];
   }catch(e){setLlmStatus(e.message,true)}
@@ -1490,7 +1580,7 @@ llmEl('llmSave').onclick=async()=>{
     const payload=llmFormPayload();if(!payload.model){llmEl('llmModel').focus();throw Error('Choose a model first.')}
     const r=await fetch('/api/llm/config',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
     const d=await r.json();if(!r.ok)throw Error(d.error||r.statusText);
-    renderActiveLlm(d);setLlmStatus(d.needs_key&&!d.has_key?'Saved, but this provider needs an API key.':`Using ${d.model}${d.remembered?' · remembered on this computer':''}.`,d.needs_key&&!d.has_key);
+    renderActiveLlm(d);setLlmStatus(d.needs_key&&!d.has_key?'Saved, but this provider needs an API key.':`Using ${d.model}${d.remembered?` · key saved encrypted, ${d.storage||'key in separate protected file'}`:''}.`,d.needs_key&&!d.has_key);
   }catch(e){setLlmStatus(e.message,true)}
   finally{btn.disabled=false;btn.classList.remove('loading')}
 };
@@ -1505,10 +1595,38 @@ async function loadClonedRepos(){
   try{
     const list=await fetch('/api/repositories/remote').then(r=>r.json());
     const box=document.getElementById('clonedRepos');
-    box.innerHTML=list.map(x=>`<button type="button" data-repo="${escapeHtml(x.repository)}" title="${escapeHtml(x.url)} @ ${escapeHtml(x.head)}">${escapeHtml(x.url.replace(/^https:\/\//,''))} · ${escapeHtml(x.branch)}</button>`).join('');
-    box.querySelectorAll('button').forEach(b=>b.onclick=()=>{document.getElementById('sharedRepo').value=b.dataset.repo;loadRepoFiles()});
+    box.innerHTML=list.map(x=>`<span class="clone-chip"><button type="button" data-repo="${escapeHtml(x.repository)}" title="Use ${escapeHtml(x.url)} @ ${escapeHtml(x.head)}">${escapeHtml(x.url.replace(/^https:\/\//,''))} · ${escapeHtml(x.branch)}</button><button type="button" class="clone-remove" data-remove="${escapeHtml(x.repository)}" title="Delete this downloaded copy" aria-label="Remove ${escapeHtml(x.url)}">×</button></span>`).join('');
+    box.querySelectorAll('[data-repo]').forEach(b=>b.onclick=()=>{document.getElementById('sharedRepo').value=b.dataset.repo;loadRepoFiles()});
+    box.querySelectorAll('[data-remove]').forEach(b=>b.onclick=async()=>{
+      const status=document.getElementById('remoteRepoStatus');
+      if(!confirm('Delete the downloaded copy of this repository? Saved reports are kept.'))return;
+      try{
+        const r=await fetch('/api/repositories/remote',{method:'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify({repository:b.dataset.remove})});
+        const d=await r.json();if(!r.ok)throw Error(d.error||r.statusText);
+        status.style.color='var(--muted)';status.textContent='Removed '+d.removed+'.';
+        const shared=document.getElementById('sharedRepo');if(shared.value===b.dataset.remove){shared.value='.';loadRepoFiles()}
+        loadClonedRepos();
+      }catch(e){status.style.color='var(--danger)';status.textContent=e.message}
+    });
   }catch(e){}
 }
+let branchTimer=null,branchFor='';
+async function loadBranches(){
+  const url=document.getElementById('remoteRepoUrl').value.trim(),sel=document.getElementById('remoteRepoBranch'),hint=document.getElementById('remoteBranchHint');
+  if(!/[\w.-]+\/[\w.-]+\/[\w.-]+/.test(url)){sel.innerHTML='<option value="">Default branch</option>';hint.textContent='';branchFor='';return}
+  const key=url+'|'+(document.getElementById('remoteRepoToken').value.trim()?'t':'');if(key===branchFor)return;branchFor=key;
+  hint.textContent='(loading…)';sel.disabled=true;
+  try{
+    const r=await fetch('/api/repositories/branches',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url,token:document.getElementById('remoteRepoToken').value.trim()})});
+    const d=await r.json();if(!r.ok)throw Error(d.error||r.statusText);
+    sel.innerHTML=d.branches.map(b=>`<option value="${escapeHtml(b)}">${escapeHtml(b)}${b===d.default?' (default)':''}</option>`).join('')||'<option value="">Default branch</option>';
+    if(d.selected)sel.value=d.selected;
+    hint.textContent=`(${d.branches.length} found)`;
+  }catch(e){sel.innerHTML='<option value="">Default branch</option>';hint.textContent='(could not list branches)';branchFor='';const st=document.getElementById('remoteRepoStatus');st.style.color='var(--danger)';st.textContent=e.message}
+  finally{sel.disabled=false}
+}
+['input','change','paste'].forEach(ev=>document.getElementById('remoteRepoUrl').addEventListener(ev,()=>{clearTimeout(branchTimer);branchTimer=setTimeout(loadBranches,ev==='change'?0:600)}));
+document.getElementById('remoteRepoToken').addEventListener('change',()=>{branchFor='';loadBranches()});
 document.getElementById('remoteRepoBtn').onclick=async()=>{
   const btn=document.getElementById('remoteRepoBtn'),status=document.getElementById('remoteRepoStatus');
   const url=document.getElementById('remoteRepoUrl').value.trim();if(!url){document.getElementById('remoteRepoUrl').focus();return}
@@ -1574,13 +1692,8 @@ if(sharedRepoInput){
   sharedRepoInput.addEventListener('blur',loadRepoFiles);
 }
 
-/* Report sub-tabs */
-document.getElementById('impactTabs').addEventListener('click',e=>{
-  const btn=e.target.closest('button');if(!btn)return;
-  document.querySelectorAll('#impactTabs button').forEach(b=>b.classList.remove('sel'));btn.classList.add('sel');
-  impactTab=btn.dataset.tab;
-  ['impactMap','impactTests','impactAi','impactEvidence'].forEach(id=>{document.getElementById(id).style.display=id===impactTab?'':'none'});
-});
+/* Inline status under the Analyze button (instead of pop-up alerts) */
+function setImpactStatus(text,isError){const el=document.getElementById('impactStatus');el.textContent=text||'';el.classList.toggle('error',!!isError)}
 
 /* Submit analysis */
 analyzeBtn.onclick=async()=>{
@@ -1588,88 +1701,197 @@ analyzeBtn.onclick=async()=>{
   const diff=document.getElementById('impactDiff')?.value?.trim()||'';
   const file=document.getElementById('impactFile')?.value||'';
   const repo=(document.getElementById('sharedRepo')?.value||'.').trim();
-  if(!desc&&impactMode==='description'){document.getElementById('impactDesc').focus();return}
+  if(!desc&&impactMode==='description'){document.getElementById('impactDesc').focus();setImpactStatus('Describe the change you plan to make.',true);return}
+  if(impactMode==='file'&&!file){document.getElementById('impactFile').focus();setImpactStatus('Choose the file you plan to change.',true);return}
+  if(impactMode==='diff'&&!diff){document.getElementById('impactDiff').focus();setImpactStatus('Paste a diff first.',true);return}
+  setImpactStatus('');
   analyzeBtn.disabled=true;analyzeBtn.classList.add('loading');analyzeBtn.querySelector('.button-label').textContent='Analyzing…';
   try{
     const payload={repository:repo,description:desc,semantic:document.getElementById('impactSemantic').checked,use_llm:document.getElementById('impactLlm').checked,model:document.getElementById('impactModel').value,use_git:impactMode==='git',base:impactMode==='git'?((document.getElementById('impactBase')?.value||'HEAD').trim()||'HEAD'):'HEAD',changed_files:impactMode==='file'&&file?[file]:[],diff:impactMode==='diff'?diff:''};
     const job=await fetch('/api/analyses',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}).then(r=>r.json());
     if(job.error){throw Error(job.error)}
     impactJob=job;jobBanner.style.display='flex';jobMessage.textContent=job.message||'Queued…';pollJob(job.id);
-  }catch(e){alert('Analysis error: '+e.message)}
+  }catch(e){setImpactStatus('Analysis error: '+e.message,true)}
   finally{analyzeBtn.disabled=false;analyzeBtn.classList.remove('loading');analyzeBtn.querySelector('.button-label').textContent='Analyze Impact'}
 };
 
+const pollingJobs=new Set();
 async function pollJob(jobId){
+  if(pollingJobs.has(jobId))return;pollingJobs.add(jobId);
+  jobBanner.style.display='flex';
   const poll=async()=>{
-    try{const data=await fetch('/api/jobs/'+jobId).then(r=>r.json());
-    if(data.error){jobBanner.style.display='none';return}
+    try{const r=await fetch('/api/jobs/'+jobId);const data=await r.json();
+    if(!r.ok||data.error){jobBanner.style.display='none';pollingJobs.delete(jobId);setImpactStatus(data.error||'The analysis job was lost (the server restarted). Run it again.',true);return}
     jobMessage.textContent=data.message||data.status;
-    if(data.status==='completed'){jobBanner.style.display='none';if(data.report_id)await loadReport(data.report_id);return}
-    if(data.status==='failed'){jobBanner.style.display='none';alert('Analysis failed: '+(data.message||'Unknown error'));return}
-    setTimeout(poll,2000);}catch(e){jobBanner.style.display='none'}
+    if(data.status==='completed'){jobBanner.style.display='none';pollingJobs.delete(jobId);setImpactStatus(data.trigger==='watcher'?'Watch: new report for your latest edits.':'');if(data.report_id)await loadReport(data.report_id,{scroll:true});return}
+    if(data.status==='failed'){jobBanner.style.display='none';pollingJobs.delete(jobId);setImpactStatus('Analysis failed: '+(data.message||'Unknown error'),true);return}
+    setTimeout(poll,2000);}catch(e){jobBanner.style.display='none';pollingJobs.delete(jobId);setImpactStatus('Lost contact with the server: '+e.message,true)}
   };poll();
 }
 
-async function loadReport(reportId){
+function shortRepo(path){const parts=String(path||'').split(/[\\/]/).filter(Boolean);return parts.slice(-2).join('/')||String(path||'')}
+function reportLabel(r){const when=r.created_at?new Date(r.created_at).toLocaleString([], {month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}):'';return `${when} · ${shortRepo(r.repository)} · ${r.risk||'?'}${r.trigger==='watcher'?' · watch':''}`}
+async function loadReportHistory(selected){
   try{
-    const report=await fetch('/api/reports/'+reportId).then(r=>r.json());
-    impactReport=report;impactSelected=report.changed_files[0]||'';
+    const list=await fetch('/api/reports').then(r=>r.json());
+    const sel=document.getElementById('reportHistory');
+    sel.innerHTML=list.map(r=>`<option value="${escapeHtml(r.id)}">${escapeHtml(reportLabel(r))}</option>`).join('')||'<option value="">No saved reports</option>';
+    if(selected)sel.value=selected;
+    return list;
+  }catch(e){return []}
+}
+document.getElementById('reportHistory').addEventListener('change',e=>{if(e.target.value)loadReport(e.target.value,{scroll:false})});
+
+async function loadReport(reportId,{scroll=true}={}){
+  try{
+    const r=await fetch('/api/reports/'+reportId);const report=await r.json();if(!r.ok)throw Error(report.error||r.statusText);
+    impactReport=report;impactSelected=report.changed_files[0]||'';rippleShowAll=false;
     resultSection.style.display='';
-    document.getElementById('impactTitle').innerHTML=`Impact Report <span class="risk-badge ${(report.risk||'').toLowerCase()}">${report.risk||'?'}</span>`;
+    document.getElementById('impactTitle').innerHTML=`Impact Report <span class="risk-badge ${riskCls(report.risk)}">${escapeHtml(report.risk||'?')}</span>`;
     document.getElementById('impactSummary').textContent=(report.summary||'')+(report.duration_seconds?' · '+report.duration_seconds+'s':'');
-    document.getElementById('impactStats').innerHTML=`<div><strong>${report.changed_files.length}</strong><span>Change seeds</span></div><div><strong>${report.affected.length}</strong><span>Affected files</span></div><div><strong>${report.recommended_tests.length}</strong><span>Recommended tests</span></div><div><strong>${report.semantic_candidates.length}</strong><span>Related candidates</span></div>`;
+    const ai=report.ai||{};const meta=[`Repository: ${shortRepo(report.repository)}`,report.created_at?new Date(report.created_at).toLocaleString():'',
+      report.base?`Git: ${String(report.base).slice(0,7)} → ${report.head==='working-tree'?'working tree':String(report.head).slice(0,7)}`:'',
+      ai.model?`AI: ${ai.model}${ai.provider?' ('+ai.provider+')':''}`:(ai.status==='disabled'?'AI: off':'')].filter(Boolean);
+    document.getElementById('impactMeta').textContent=meta.join(' · ');
+    const seedLabel=report.inferred_seeds?'Best-guess starting files':'Change seeds';
+    document.getElementById('impactStats').innerHTML=`<div><strong>${report.changed_files.length}</strong><span>${seedLabel}</span></div><div><strong>${report.affected.length}</strong><span>Affected files</span></div><div><strong>${report.recommended_tests.length}</strong><span>Recommended tests</span></div><div><strong>${report.semantic_candidates.length}</strong><span>Related candidates</span></div>`;
     document.getElementById('exportBtn').href='/api/reports/'+reportId+'/markdown';document.getElementById('exportBtn').style.display='';
     renderImpactMap(report);renderTests(report);renderAi(report);renderEvidence(report);
-    resultSection.scrollIntoView({behavior:'smooth',block:'start'});
-  }catch(e){alert('Could not load report: '+e.message)}
+    loadReportHistory(reportId);
+    if(scroll)resultSection.scrollIntoView({behavior:'smooth',block:'start'});
+  }catch(e){setImpactStatus('Could not load report: '+e.message,true)}
 }
 
+/* Watch repository: the server re-analyzes after edits settle; the page picks up each new report. */
+let watchTimer=null,watchLastJob=null;
+function watchRepo(){return (document.getElementById('sharedRepo')?.value||'.').trim()||'.'}
+async function refreshWatch(){
+  try{
+    const w=await fetch('/api/watch').then(r=>r.json());
+    const box=document.getElementById('impactWatch');box.checked=!!w.enabled;
+    if(w.enabled){
+      if(w.error)setImpactStatus('Watch: '+w.error,true);
+      else if(!watchLastJob&&!document.getElementById('impactStatus').textContent)setImpactStatus(`Watching ${w.repository} for edits (compared with HEAD).`);
+      if(w.last_job&&w.last_job!==watchLastJob){if(watchLastJob!==null)pollJob(w.last_job);watchLastJob=w.last_job}
+      if(watchLastJob===null)watchLastJob=w.last_job||'';
+      clearTimeout(watchTimer);watchTimer=setTimeout(refreshWatch,5000);
+    }else{clearTimeout(watchTimer);watchLastJob=null}
+  }catch(e){}
+}
+document.getElementById('impactWatch').addEventListener('change',async e=>{
+  const enabled=e.target.checked;
+  try{
+    const r=await fetch('/api/watch',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({repository:watchRepo(),enabled,semantic:document.getElementById('impactSemantic').checked,use_llm:false})});
+    const d=await r.json();if(!r.ok)throw Error(d.error||r.statusText);
+    watchLastJob=null;setImpactStatus(enabled?`Watching ${d.repository} for edits (compared with HEAD). Reports appear here automatically.`:'Stopped watching.');
+    refreshWatch();
+  }catch(err){e.target.checked=!enabled;setImpactStatus('Watch: '+err.message,true)}
+});
+refreshWatch();
+
+function baseName(p){return String(p).split('/').pop()}
+function dirName(p){const i=String(p).lastIndexOf('/');return i>0?p.slice(0,i):''}
+function riskCls(r){return (r||'').toLowerCase()}
+function explainFor(report,file){return ((report.explanation||{}).impacts||[]).find(x=>x.file===file)||null}
+function summaryBox(report){
+  const ex=report.explanation;if(!ex)return '';
+  const src=ex.source==='ai'?`AI · ${escapeHtml(ex.model||'')}`:'Rule-based'+(ex.ai_error?' · AI unavailable':'');
+  return `<div class="plain-summary"><div class="ps-head">In plain words <span class="source-tag" title="${escapeHtml(ex.ai_error||'')}">${src}</span></div>${escapeHtml(ex.summary)}</div>`;
+}
+let rippleShowAll=false;
+function rippleCard(report,item){
+  const ex=explainFor(report,item.file);
+  const why=ex?ex.why:(item.risk_reasons||[]).join(' ');
+  return `<button type="button" class="ripple-card ${riskCls(item.risk)} ${impactSelected===item.file?'chosen':''}" data-file="${escapeHtml(item.file)}"><span class="rc-top"><strong>${escapeHtml(baseName(item.file))}</strong><span class="risk-badge ${riskCls(item.risk)}" style="flex:none">${escapeHtml(item.risk)}</span></span><small>${escapeHtml(dirName(item.file)||'/')} · ${escapeHtml(item.kind)}${item.depth>1?' · '+item.depth+' steps away':''}</small><span class="rc-why">${escapeHtml(why.length>140?why.slice(0,137)+'…':why)}</span></button>`;
+}
 function renderImpactMap(report){
-  let html='<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">';
-  html+='<div><h3 style="font-size:14px;margin-bottom:10px;color:#94a3b8">Affected components</h3><div class="file-list">';
-  report.affected.forEach(item=>{
-    html+=`<button class="file-row ${impactSelected===item.file?'chosen':''}" onclick="selectImpactFile('${item.file.replace(/'/g,"\\'")}')"><span>${escapeHtml(item.file)}<small>${item.relationship} · ${item.kind}</small></span><span class="risk-badge ${(item.risk||'').toLowerCase()}" style="flex:none">${item.risk}</span></button>`;
-  });
-  html+='</div></div><div class="detail-pane" id="impactDetail">';
-  if(impactSelected){const a=report.affected.find(x=>x.file===impactSelected);
-    if(a){html+=`<h3>${escapeHtml(a.file)}</h3><p><span class="risk-badge ${(a.risk||'').toLowerCase()}">${a.risk}</span> ${a.relationship}</p>`;
-    a.risk_reasons.forEach(r=>{html+=`<p>${escapeHtml(r)}</p>`});
-    if(a.path.length){html+='<h3>Why this file?</h3>';a.path.forEach(e=>{html+=`<div style="margin-bottom:8px"><code>${escapeHtml(e.source)}:${e.line}</code> <span style="color:var(--muted)">${e.relation} → ${escapeHtml(e.target)}</span><pre>${escapeHtml(e.evidence)}</pre></div>`})}
-    if(a.suggestions.length){html+='<h3>Suggestions</h3>';a.suggestions.forEach(s=>{html+=`<p>✓ ${escapeHtml(s)}</p>`})}}}
-  html+='</div></div>';
-  document.getElementById('impactMap').innerHTML=html;
+  const seeds=report.affected.filter(a=>!a.path.length),direct=report.affected.filter(a=>a.depth===1),indirect=report.affected.filter(a=>a.depth>1);
+  const rank={High:0,Medium:1,Low:2};const byRisk=(a,b)=>(rank[a.risk]??3)-(rank[b.risk]??3)||a.depth-b.depth||a.file.localeCompare(b.file);
+  const col=(title,desc,items,limit)=>{
+    const shown=rippleShowAll?items:items.slice(0,limit);
+    return `<div class="ripple-col"><h4><span>${title}</span><span>${items.length}</span></h4><p>${desc}</p>${shown.map(i=>rippleCard(report,i)).join('')||'<p style="color:var(--muted);font-size:12px">None</p>'}${items.length>shown.length?`<button type="button" class="ripple-more" data-more="1">Show all ${items.length}</button>`:''}</div>`;
+  };
+  let html=summaryBox(report);
+  const seedCol=report.inferred_seeds
+    ?col('① Best guess','CodeImpact guessed these from your description. Use Select file or Paste diff for an exact answer.',seeds.sort(byRisk),10)
+    :col('① Changed','The files your change touches.',seeds.sort(byRisk),10);
+  html+=`<div class="ripple">${seedCol}${col('② Uses it directly','Files that import or call the changed code.',direct.sort(byRisk),10)}${col('③ Reached indirectly','Files connected through other files. Usually lower risk.',indirect.sort(byRisk),8)}</div>`;
+  const a=report.affected.find(x=>x.file===impactSelected)||seeds[0]||report.affected[0];
+  if(a){
+    const ex=explainFor(report,a.file);
+    html+=`<div class="explain-pane"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap"><h3><code>${escapeHtml(a.file)}</code></h3><span class="risk-badge ${riskCls(a.risk)}">${escapeHtml(a.risk)} risk</span></div>`;
+    html+=`<h4>Why this file is affected</h4><p>${escapeHtml(ex?ex.why:a.relationship)}</p>`;
+    if(ex)html+=`<h4>What could break</h4><p>${escapeHtml(ex.what_could_break)}</p>`;
+    if(a.risk_reasons.length)html+=`<h4>Why this risk level</h4><p>${a.risk_reasons.map(escapeHtml).join('. ')}.</p>`;
+    if(a.path.length){html+='<h4>How the change travels here</h4><ol>';a.path.forEach(e=>{const verb={'imports':'imports code from','calls imported symbol':'calls a function from','references file':'refers by name to'}[e.relation]||e.relation;html+=`<li><code>${escapeHtml(baseName(e.source))}</code> ${verb} <code>${escapeHtml(baseName(e.target))}</code> at line ${e.line}<pre>${escapeHtml(e.evidence)}</pre></li>`});html+='</ol>'}
+    const fx=((report.explanation||{}).fixes||[]).find(f=>f.file===a.file);
+    if(fx&&fx.steps.length){html+='<h4>What to do</h4><ul style="margin:0;padding-left:18px">'+fx.steps.map(s=>`<li><strong>${escapeHtml(s.action)}</strong> ${escapeHtml(s.why)}</li>`).join('')+'</ul>'}
+    else if(a.suggestions.length){html+='<h4>What to do</h4>'+a.suggestions.map(s=>`<p>✓ ${escapeHtml(s)}</p>`).join('')}
+    html+='</div>';
+  }
+  const el=document.getElementById('impactMap');el.innerHTML=html;
+  el.querySelectorAll('.ripple-card').forEach(b=>b.onclick=()=>selectImpactFile(b.dataset.file));
+  el.querySelectorAll('[data-more]').forEach(b=>b.onclick=()=>{rippleShowAll=true;renderImpactMap(report)});
 }
 
-function selectImpactFile(file){impactSelected=file;if(impactReport)renderImpactMap(impactReport)}
+function selectImpactFile(file){impactSelected=file;if(impactReport){renderImpactMap(impactReport);document.getElementById('impactMap').querySelector('.explain-pane')?.scrollIntoView({behavior:'smooth',block:'nearest'})}}
 
 function renderTests(report){
-  let html='<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">';
-  html+='<div><h3 style="font-size:14px;margin-bottom:10px;color:#94a3b8">Recommended regression tests</h3>';
-  if(report.recommended_tests.length){report.recommended_tests.forEach(t=>{html+=`<div class="test-card"><strong>${escapeHtml(t.file)}</strong><p>${escapeHtml(t.reason)}</p>${t.command?'<pre>'+escapeHtml(t.command.join(' '))+'</pre>':''}</div>`})}
-  else{html+='<p style="color:var(--muted)">No tests traced. Consider adding regression tests.</p>'}
-  html+='</div><div><h3 style="font-size:14px;margin-bottom:10px;color:#94a3b8">Mitigation checklist</h3>';
-  report.affected.filter(a=>a.depth===0||a.risk==='High').forEach(item=>{html+=`<div class="test-card"><strong>${escapeHtml(item.file)}</strong>`;item.suggestions.forEach(s=>{html+=`<p>✓ ${escapeHtml(s)}</p>`});html+='</div>'});
+  const ex=report.explanation||{};const tests=ex.tests||[];
+  let html='<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px">';
+  html+='<div><h3 style="font-size:14px;margin-bottom:10px;color:#94a3b8">Tests to run, and what they check</h3>';
+  if(report.recommended_tests.length){report.recommended_tests.forEach(t=>{
+    const info=tests.find(x=>x.file===t.file);
+    html+=`<div class="reason-card"><div class="rc-title"><code>${escapeHtml(t.file)}</code><span class="source-tag">${t.relationship==='traced'?'traced':'possibly related'}</span></div>`;
+    html+=`<span class="label">What it checks</span><div>${escapeHtml(info?info.what_it_checks:t.reason)}</div>`;
+    if(info&&info.cases&&info.cases.length)html+=`<span class="label">${info.cases.length} test case${info.cases.length>1?'s':''}</span><ul>${info.cases.slice(0,8).map(c=>`<li>${escapeHtml(c.description)}</li>`).join('')}${info.cases.length>8?`<li>…and ${info.cases.length-8} more</li>`:''}</ul>`;
+    html+=`<span class="label">Why run it</span><div>${escapeHtml(info&&info.why_run?info.why_run:t.reason)}</div>`;
+    if(t.command)html+=`<span class="label">Command</span><pre>${escapeHtml(t.command.join(' '))}</pre>`;
+    html+='</div>';
+  })}
+  else{html+='<div class="reason-card">No existing test reaches this change. Add a regression test that exercises the changed code before merging, so a future change cannot break it silently.</div>'}
+  html+='</div><div><h3 style="font-size:14px;margin-bottom:10px;color:#94a3b8">Fixes to apply, and what each one does</h3>';
+  const fixes=ex.fixes||[];
+  if(fixes.length){fixes.forEach(f=>{const a=report.affected.find(x=>x.file===f.file);
+    html+=`<div class="reason-card"><div class="rc-title"><code>${escapeHtml(f.file)}</code>${a?`<span class="risk-badge ${riskCls(a.risk)}">${escapeHtml(a.risk)}</span>`:''}</div><ol style="margin:0;padding-left:18px">${f.steps.map(s=>`<li><strong>${escapeHtml(s.action)}</strong><br><span style="color:var(--muted)">What it does: ${escapeHtml(s.why)}</span></li>`).join('')}</ol></div>`})}
+  else{report.affected.filter(a=>a.depth===0||a.risk==='High').forEach(item=>{html+=`<div class="test-card"><strong>${escapeHtml(item.file)}</strong>`;item.suggestions.forEach(s=>{html+=`<p>✓ ${escapeHtml(s)}</p>`});html+='</div>'})}
   html+='</div></div>';
   document.getElementById('impactTests').innerHTML=html;
 }
 
 function renderAi(report){
-  let html=`<h3 style="font-size:14px;margin-bottom:10px;color:#94a3b8">Evidence-grounded AI review · ${report.ai.model||'?'}</h3>`;
+  const ex=report.explanation;
+  // The plain-words summary already opens the impact map above.
+  let html='';
+  if(ex&&ex.ai_error)html+=`<p style="color:var(--warn);font-size:12px;margin:-8px 0 14px">AI explanation unavailable (${escapeHtml(ex.ai_error)}). Showing rule-based reasoning from the dependency graph.</p>`;
+  if(ex&&ex.impacts.length){
+    html+='<h3 style="font-size:14px;margin-bottom:10px;color:#94a3b8">Reasoning for each affected file</h3>';
+    const rank={High:0,Medium:1,Low:2};
+    [...ex.impacts].sort((a,b)=>(rank[a.risk]??3)-(rank[b.risk]??3)).slice(0,20).forEach(i=>{
+      html+=`<div class="reason-card"><div class="rc-title"><code>${escapeHtml(i.file)}</code><span class="risk-badge ${riskCls(i.risk)}">${escapeHtml(i.risk)}</span></div><span class="label">Why it is affected</span><div>${escapeHtml(i.why)}</div><span class="label">What could break</span><div>${escapeHtml(i.what_could_break)}</div></div>`;
+    });
+    if(ex.impacts.length>20)html+=`<p style="color:var(--muted);font-size:12px">${ex.impacts.length-20} lower-risk files are listed in the Impact Map.</p>`;
+  }
+  html+=`<h3 style="font-size:14px;margin:18px 0 10px;color:#94a3b8">Evidence-checked AI findings · ${escapeHtml(report.ai.model||'?')}</h3><p style="color:var(--muted);font-size:12px;margin-bottom:10px">Each finding below points to real code (the quoted lines are taken from the repository, not from the model); findings that could not be matched to the code were discarded${report.ai.rejected_findings?` (${report.ai.rejected_findings} discarded)`:''}${report.ai.failed_prompts?`; ${report.ai.failed_prompts} focused prompt${report.ai.failed_prompts>1?'s':''} failed`:''}.</p>`;
   if(report.ai.error)html+=`<p style="color:var(--danger)">${escapeHtml(report.ai.error)}</p>`;
-  if(report.ai.findings.length){report.ai.findings.forEach(f=>{html+=`<div class="ai-finding"><div><code>${escapeHtml(f.file)}</code> <span class="risk-badge ${(f.risk||'').toLowerCase()}">${f.risk}</span></div><p>${escapeHtml(f.reasoning)}</p><p class="suggestion">${escapeHtml(f.suggestion)}</p></div>`})}
-  else{html+='<p style="color:var(--muted)">No validated AI findings.</p>'}
+  if(report.ai.findings.length){report.ai.findings.forEach(f=>{html+=`<div class="ai-finding"><div><code>${escapeHtml(f.file)}</code> <span class="risk-badge ${riskCls(f.risk)}">${f.risk}</span>${f.needs_verification?' <span class="source-tag" title="The model makes a claim about the existing code (for example that something is missing). Check it in the quoted lines.">verify this claim</span>':''}</div><p>${escapeHtml(f.reasoning)}</p><p class="suggestion">${escapeHtml(f.suggestion)}</p>${f.evidence_quote?`<pre style="font-size:12px;margin-top:6px">${escapeHtml(f.evidence_quote)}</pre>`:''}</div>`})}
+  else{html+=`<p style="color:var(--muted)">${report.ai.status==='disabled'?'AI reasoning was turned off for this run.':'No evidence-checked findings for this change.'}</p>`}
+  const discarded=report.ai.discarded||[];
+  if(discarded.length)html+=`<details class="discarded"><summary>Show ${discarded.length} discarded finding${discarded.length>1?'s':''} and why</summary><ul>${discarded.map(d=>`<li><code>${escapeHtml(d.file||'(no file)')}</code> ${escapeHtml(d.reasoning||'(no reasoning)')}<br><em>Discarded: ${escapeHtml(d.reason)}</em></li>`).join('')}</ul></details>`;
   document.getElementById('impactAi').innerHTML=html;
 }
 
 function renderEvidence(report){
-  let html='<h3 style="font-size:14px;margin-bottom:10px;color:#94a3b8">Source evidence</h3>';
+  document.getElementById('impactEvidenceCount').textContent=`(${report.evidence.length} excerpts)`;
+  let html='';
   report.evidence.forEach(c=>{html+=`<div style="margin-bottom:12px;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--surface)"><div style="margin-bottom:6px"><code>${escapeHtml(c.file)}:${c.start}-${c.end}</code> <span style="color:var(--muted);font-size:11px">${c.revision||'current'}</span></div><pre style="margin:0;font-size:12px;color:#8b949e;max-height:200px;overflow:auto">${escapeHtml(c.text)}</pre></div>`});
   if(!report.evidence.length)html+='<p style="color:var(--muted)">No source evidence available.</p>';
   document.getElementById('impactEvidence').innerHTML=html;
 }
 
 /* Load saved reports on page load */
-(async()=>{try{const reports=await fetch('/api/reports').then(r=>r.json());if(reports.length)await loadReport(reports[0].id)}catch(e){}})();
+// Show the newest saved report without jumping the page down to it; older ones are in "Recent reports".
+(async()=>{const reports=await loadReportHistory();if(reports.length)await loadReport(reports[0].id,{scroll:false})})();
 
 /* ══════════════ MOTION UI ASCII FLOW FIELD CANVAS ENGINE ══════════════ */
 (function initMotionAsciiCanvas() {

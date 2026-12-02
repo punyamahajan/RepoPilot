@@ -10,7 +10,7 @@ from codeimpact import api
 
 
 def test_input_validation_and_root_boundary():
-    client = TestClient(api.app)
+    client = TestClient(api.app, base_url='http://127.0.0.1')
     assert client.post('/api/analyses', json={}).status_code == 400
     assert client.post('/api/analyses', json={'description': 'x'*20001}).status_code == 422
     assert client.get('/api/repository', params={'repository': '../'}).status_code == 400
@@ -22,7 +22,7 @@ def test_report_job_and_download():
         root = Path(directory)
         (root / 'fee.py').write_text('def calculate_fee(amount): return amount * .03')
         with patch.object(api, 'ALLOWED_ROOT', root), patch.object(api, 'STATE', root / '.codeimpact'):
-            client = TestClient(api.app)
+            client = TestClient(api.app, base_url='http://127.0.0.1')
             response = client.post('/api/analyses', json={'changed_files':['fee.py'], 'semantic':False, 'use_llm':False})
             assert response.status_code == 202
             job_id = response.json()['id']
@@ -39,6 +39,11 @@ def test_report_job_and_download():
 
 
 def test_unknown_report_and_job():
-    client = TestClient(api.app)
+    client = TestClient(api.app, base_url='http://127.0.0.1')
     assert client.get('/api/reports/not-a-report').status_code == 404
     assert client.get('/api/jobs/not-a-job').status_code == 404
+
+
+def test_unknown_host_is_refused():
+    client = TestClient(api.app, base_url='http://rebind.attacker.example')
+    assert client.get('/api/reports').status_code == 403

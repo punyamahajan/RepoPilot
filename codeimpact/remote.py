@@ -10,12 +10,16 @@ import os
 from pathlib import Path
 import re
 import shutil
+import stat
 import subprocess
 from urllib.parse import urlsplit
 
 
 HOSTS = {h.strip().lower() for h in os.getenv('CODEIMPACT_GIT_HOSTS', 'github.com,gitlab.com,bitbucket.org').split(',') if h.strip()}
 DEPTH = int(os.getenv('CODEIMPACT_CLONE_DEPTH', '50'))
+# Bounds so a huge repository or many clones cannot fill the disk.
+MAX_CLONE_MB = int(os.getenv('CODEIMPACT_MAX_CLONE_MB', '500'))
+MAX_CLONES = int(os.getenv('CODEIMPACT_MAX_CLONES', '10'))
 NAME = re.compile(r'[A-Za-z0-9_.-]{1,100}')
 BRANCH = re.compile(r'[A-Za-z0-9_./-]{1,160}')
 
@@ -93,19 +97,60 @@ def sync(url, base_dir, allowed_root, branch=None, token=''):
         action = 'updated'
     else:
         if target.exists():
-            shutil.rmtree(target)
+            _force_remove(target)
         base_dir.mkdir(parents=True, exist_ok=True)
+        if len([p for p in base_dir.iterdir() if (p / '.git').is_dir()]) >= MAX_CLONES:
+            raise ValueError(f'{MAX_CLONES} repositories are already cloned. Remove one from the list first.')
         args = ['clone', '--depth', str(DEPTH), '--no-tags', '--single-branch']
         if branch:
             args += ['--branch', branch]
-        _git([*args, '--', clone_url, str(target)], token=token, host=host)
+        try:
+            _git([*args, '--', clone_url, str(target)], token=token, host=host)
+        except ValueError:
+            if target.exists():
+                _force_remove(target)
+            raise
         action = 'cloned'
+    size_mb = _size(target) / 1_000_000
+    if size_mb > MAX_CLONE_MB:
+        _force_remove(target)
+        raise ValueError(f'The repository is {size_mb:.0f} MB, above the {MAX_CLONE_MB} MB limit '
+                         '(set CODEIMPACT_MAX_CLONE_MB to raise it). It was not kept.')
     head = _git(['rev-parse', 'HEAD'], cwd=target)
     current = _git(['rev-parse', '--abbrev-ref', 'HEAD'], cwd=target)
     subject = _git(['log', '-1', '--format=%s'], cwd=target)
     return {'repository': target.relative_to(Path(allowed_root).resolve()).as_posix(),
             'url': f'https://{host}/{owner}/{name}', 'branch': current, 'head': head, 'commit_subject': subject,
             'action': action}
+
+
+def _size(path):
+    total = 0
+    for directory, _, names in os.walk(path):
+        for name in names:
+            try:
+                total += os.lstat(os.path.join(directory, name)).st_size
+            except OSError:
+                pass
+    return total
+
+
+def _force_remove(path):
+    # Git marks pack files read-only, which stops a plain rmtree on Windows.
+    def retry(function, target, _):
+        os.chmod(target, stat.S_IWRITE)
+        function(target)
+    shutil.rmtree(path, onerror=retry)
+
+
+def remove(repository, base_dir, allowed_root):
+    """Delete one cloned repository. Only direct children of the clone folder can be removed."""
+    base_dir = Path(base_dir).resolve()
+    target = (Path(allowed_root).resolve() / str(repository or '')).resolve()
+    if target.parent != base_dir or not (target / '.git').is_dir():
+        raise ValueError('That is not a cloned repository.')
+    _force_remove(target)
+    return {'removed': target.relative_to(Path(allowed_root).resolve()).as_posix()}
 
 
 def cloned(base_dir, allowed_root):
@@ -126,3 +171,21 @@ def cloned(base_dir, allowed_root):
         result.append({'repository': path.resolve().relative_to(Path(allowed_root).resolve()).as_posix(),
                        'url': url, 'branch': branch, 'head': head})
     return result
+
+
+def branches(url, token=''):
+    """List a remote repository's branches (default branch first) without cloning it."""
+    clone_url, _, _, url_branch = parse_url(url)
+    host = urlsplit(clone_url).hostname
+    output = _git(['ls-remote', '--symref', '--', clone_url, 'HEAD', 'refs/heads/*'],
+                  token=token, host=host, timeout=60)
+    default, names = None, []
+    for line in output.splitlines():
+        if line.startswith('ref: refs/heads/') and line.endswith('\tHEAD'):
+            default = line[len('ref: refs/heads/'):-len('\tHEAD')]
+        elif '\trefs/heads/' in line:
+            name = line.split('\trefs/heads/', 1)[1]
+            if BRANCH.fullmatch(name):
+                names.append(name)
+    names = sorted(set(names), key=lambda n: (n != default, n.lower()))
+    return {'default': default, 'branches': names, 'selected': url_branch or default}

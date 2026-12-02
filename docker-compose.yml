@@ -16,7 +16,8 @@ services:
       INDEX_PATH: /repopilot/data/index.json
       GUNICORN_CMD_ARGS: "--timeout 600 --threads 4"
     ports:
-      - "5001:5001"
+      # Host port is configurable in case 5001 is taken; services reach ingestion on the Docker network.
+      - "127.0.0.1:${INGESTION_HOST_PORT:-5001}:5001"
     volumes:
       - ./data:/repopilot/data
     extra_hosts: *host-mapping
@@ -37,7 +38,7 @@ services:
       INGESTION_SERVICE_URL: http://ingestion:5001
       GUNICORN_CMD_ARGS: "--timeout 600 --threads 4"
     ports:
-      - "5000:5000"
+      - "127.0.0.1:${APP_HOST_PORT:-5000}:5000"
     extra_hosts: *host-mapping
     depends_on:
       ingestion:
@@ -67,6 +68,8 @@ services:
       GROQ_API_KEY: ${GROQ_API_KEY:-}
       OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
       GUNICORN_CMD_ARGS: "--timeout 600 --threads 4"
+      # Encryption key for a remembered API key, kept apart from the project folder.
+      CODEIMPACT_KEY_DIR: /run/codeimpact-keys
     command: sh -c "pip install -r codeimpact/requirements.txt && gunicorn --bind 0.0.0.0:5050 --workers 1 --threads 4 --timeout 600 dashboard.app:app"
     volumes:
       - ./evaluation:/repopilot/evaluation:ro
@@ -79,9 +82,11 @@ services:
       - ./ingestion:/repopilot/ingestion:ro
       # Reports, cloned live repositories and remembered model settings survive restarts.
       - ./.codeimpact:/repopilot/.codeimpact
+      - codeimpact-keys:/run/codeimpact-keys
     extra_hosts: *host-mapping
     ports:
-      - "5050:5050"
+      # Only this computer can open the dashboard (it can use the saved model key).
+      - "127.0.0.1:5050:5050"
     depends_on:
       ingestion:
         condition: service_healthy
@@ -115,3 +120,6 @@ services:
         condition: service_healthy
       app:
         condition: service_healthy
+
+volumes:
+  codeimpact-keys:

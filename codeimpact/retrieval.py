@@ -1,5 +1,6 @@
 """Persistent Chroma vectors, Ollama embeddings, and a transparent lexical baseline."""
 
+import functools
 import hashlib
 import math
 import os
@@ -8,10 +9,14 @@ import re
 import requests
 
 
+@functools.lru_cache(maxsize=50000)
 def tokens(text):
+    """Search terms of a text (cached: chunks are tokenized again on every query otherwise)."""
     text = re.sub(r'([a-z])([A-Z])', r'\1 \2', text)
-    return set(re.findall(r'[a-z][a-z0-9]{2,}', text.lower().replace('_', ' '))) - {
-        'the', 'and', 'for', 'from', 'with', 'this', 'that', 'return', 'import', 'change', 'def'}
+    return frozenset(re.findall(r'[a-z][a-z0-9]{2,}', text.lower().replace('_', ' '))) - {
+        'the', 'and', 'for', 'from', 'with', 'this', 'that', 'return', 'import', 'change', 'def',
+        # Question words carry no subject; matching them pulls in unrelated code.
+        'what', 'does', 'doing', 'how', 'why', 'where', 'which', 'when', 'who', 'here', 'there', 'about'}
 
 
 def lexical_search(query, chunks, k=12):

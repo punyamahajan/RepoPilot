@@ -1,16 +1,18 @@
 """Model providers for CodeImpact: local Ollama or a user-supplied API key.
 
-API keys live only in server memory (or, when the user opts in, in a local
-credentials file with owner-only permissions). They are never written to
-reports, logs, or responses sent back to the browser.
+API keys live only in server memory, or, when the user opts in, encrypted on
+disk with the encryption key held separately (see vault.py). They are never
+written to reports, logs, or responses sent back to the browser.
 """
 
+import ipaddress
 import json
 import os
 from pathlib import Path
 import re
 import threading
 import time
+from urllib.parse import urlsplit
 
 import requests
 
@@ -28,6 +30,46 @@ PROVIDERS = {
 }
 ENV_KEYS = {'openai': 'OPENAI_API_KEY', 'anthropic': 'ANTHROPIC_API_KEY', 'gemini': 'GEMINI_API_KEY',
             'groq': 'GROQ_API_KEY', 'openrouter': 'OPENROUTER_API_KEY', 'custom': 'CUSTOM_LLM_API_KEY'}
+# Suggested starting points per provider, shown as a dropdown. Users can still list
+# everything their key can access or type any model name.
+RECOMMENDED = {
+    'ollama': [
+        {'id': 'qwen2.5-coder', 'note': 'Best local all-rounder for code'},
+        {'id': 'codellama', 'note': 'Meta Code Llama, benchmark default'},
+        {'id': 'starcoder2', 'note': 'Fast, small code model'},
+        {'id': 'deepseek-coder-v2', 'note': 'Strong reasoning, needs more RAM'},
+        {'id': 'llama3.1', 'note': 'General model, good explanations'},
+    ],
+    'openai': [
+        {'id': 'gpt-4.1', 'note': 'Strong code understanding'},
+        {'id': 'gpt-4.1-mini', 'note': 'Cheaper, fast'},
+        {'id': 'gpt-4o', 'note': 'General purpose'},
+        {'id': 'gpt-4o-mini', 'note': 'Cheapest, fast'},
+        {'id': 'o4-mini', 'note': 'Reasoning model'},
+    ],
+    'anthropic': [
+        {'id': 'claude-opus-5-5', 'note': 'Most capable'},
+        {'id': 'claude-sonnet-5-5', 'note': 'Best balance for code review'},
+        {'id': 'claude-haiku-5-5', 'note': 'Fast and cheap'},
+    ],
+    'gemini': [
+        {'id': 'gemini-2.5-pro', 'note': 'Most capable'},
+        {'id': 'gemini-2.5-flash', 'note': 'Fast, good value'},
+        {'id': 'gemini-2.5-flash-lite', 'note': 'Cheapest'},
+    ],
+    'groq': [
+        {'id': 'llama-3.3-70b-versatile', 'note': 'Best quality on Groq'},
+        {'id': 'qwen/qwen3-32b', 'note': 'Good at code'},
+        {'id': 'llama-3.1-8b-instant', 'note': 'Very fast'},
+    ],
+    'openrouter': [
+        {'id': 'meta-llama/llama-3.3-70b-instruct', 'note': 'Open general model'},
+        {'id': 'openai/gpt-4.1-mini', 'note': 'OpenAI via OpenRouter'},
+        {'id': 'qwen/qwen-2.5-coder-32b-instruct', 'note': 'Open code model'},
+        {'id': 'deepseek/deepseek-chat', 'note': 'Low cost'},
+    ],
+    'custom': [],
+}
 MODEL_PATTERN = re.compile(r'[A-Za-z0-9][A-Za-z0-9._:/@+-]{0,159}')
 DEFAULT_MODEL = os.getenv('CODEIMPACT_DEFAULT_MODEL', 'codellama')
 
@@ -53,6 +95,9 @@ def validate_config(config):
     base_url = (config.get('base_url') or '').strip().rstrip('/')
     if base_url and not re.fullmatch(r'https?://[^\s]+', base_url):
         raise ValueError('Base URL must start with http:// or https://.')
+    if base_url.startswith('http://') and not is_local_host(urlsplit(base_url).hostname):
+        # Plain http would send the API key and repository code unencrypted over the network.
+        raise ValueError('Use https:// for a remote model server; http:// is allowed only for this computer or a private network.')
     if provider == 'custom' and not base_url:
         raise ValueError('A custom provider needs a base URL.')
     model = validate_model(config.get('model') or DEFAULT_MODEL)
@@ -62,19 +107,63 @@ def validate_config(config):
     return {'provider': provider, 'model': model, 'base_url': base_url, 'api_key': api_key}
 
 
+def is_local_host(host):
+    """True for this computer, Docker service names, and private network addresses."""
+    host = (host or '').lower().rstrip('.')
+    if not host:
+        return False
+    if host in {'localhost', 'host.docker.internal'} or host.endswith(('.localhost', '.local', '.internal')) or '.' not in host:
+        return True
+    try:
+        address = ipaddress.ip_address(host)
+    except ValueError:
+        return False
+    return address.is_loopback or address.is_private or address.is_link_local
+
+
+def same_endpoint(stored, config):
+    """True when a saved key may be reused: same provider and the same base URL.
+
+    A key is never sent to an address other than the one it was entered for, so a
+    page that changes only the base URL cannot redirect a saved key to its server.
+    """
+    return bool(stored) and stored.get('provider') == config['provider'] and base_url(stored) == base_url(config)
+
+
+def env_key(config):
+    """Key from the environment, used only with the provider's default endpoint."""
+    if config.get('base_url') and config['base_url'] != PROVIDERS[config['provider']]['base_url']:
+        return ''
+    return os.getenv(ENV_KEYS.get(config['provider'], ''), '')
+
+
 class CredentialStore:
     """Per-browser-session model settings, with an optional machine-local default."""
 
-    def __init__(self, path):
-        self.path = Path(path)
+    def __init__(self, path, key_dir=None, use_keyring=True):
+        from .vault import Vault
+        # `path` is the pre-encryption plain-text file; it is migrated and removed on start.
+        self.legacy_path = Path(path)
+        self.vault = Vault(self.legacy_path.with_name('credentials.enc'), key_dir, use_keyring)
         self.lock = threading.RLock()
         self.sessions = {}
         self.saved = self._load()
 
     def _load(self):
+        if self.legacy_path.exists():
+            try:
+                config = validate_config(json.loads(self.legacy_path.read_text(encoding='utf-8')))
+            except Exception:
+                return None
+            try:
+                self.vault.save(config)
+            except Exception:
+                return config  # Keep the plain-text file so the key is not lost; retried next start.
+            self.legacy_path.unlink()
+            return config
         try:
-            data = json.loads(self.path.read_text(encoding='utf-8'))
-            return validate_config(data)
+            data = self.vault.load()
+            return validate_config(data) if data else None
         except Exception:
             return None
 
@@ -85,24 +174,19 @@ class CredentialStore:
                 config = {'provider': 'ollama', 'model': DEFAULT_MODEL, 'base_url': '', 'api_key': ''}
             config = dict(config)
         if not config['api_key']:
-            config['api_key'] = os.getenv(ENV_KEYS.get(config['provider'], ''), '')
+            config['api_key'] = env_key(config)
         return config
 
     def set(self, session_id, config, remember=False):
         config = validate_config(config)
         with self.lock:
             previous = self.sessions.get(session_id) or self.saved or {}
-            # An empty key field keeps the stored key for the same provider.
-            if not config['api_key'] and previous.get('provider') == config['provider']:
+            # An empty key field keeps the stored key, but only for the same provider endpoint.
+            if not config['api_key'] and same_endpoint(previous, config):
                 config['api_key'] = previous.get('api_key', '')
             self.sessions[session_id] = config
             if remember:
-                self.path.parent.mkdir(parents=True, exist_ok=True)
-                temporary = self.path.with_suffix('.tmp')
-                fd = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
-                with os.fdopen(fd, 'w', encoding='utf-8') as handle:
-                    json.dump(config, handle)
-                temporary.replace(self.path)
+                self.vault.save(config)
                 self.saved = dict(config)
         return config
 
@@ -110,10 +194,7 @@ class CredentialStore:
         with self.lock:
             self.sessions.pop(session_id, None)
             self.saved = None
-            try:
-                self.path.unlink()
-            except FileNotFoundError:
-                pass
+            self.vault.clear()
 
     def public(self, session_id):
         config = self.get(session_id)
@@ -121,7 +202,7 @@ class CredentialStore:
         return {'provider': config['provider'], 'provider_label': provider['label'], 'model': config['model'],
                 'base_url': config['base_url'] or provider['base_url'], 'has_key': bool(config['api_key']),
                 'key_hint': mask(config['api_key']), 'needs_key': provider['needs_key'],
-                'remembered': self.saved is not None}
+                'remembered': self.saved is not None, 'storage': self.vault.location}
 
 
 def base_url(config):

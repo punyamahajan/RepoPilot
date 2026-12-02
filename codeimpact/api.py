@@ -24,6 +24,8 @@ ROOT = Path(__file__).resolve().parents[1]
 STATE = Path(os.getenv('CODEIMPACT_STATE_DIR', str(ROOT / '.codeimpact'))).resolve()
 ALLOWED_ROOT = Path(os.getenv('CODEIMPACT_REPO_ROOT', str(ROOT))).resolve()
 FRONTEND = Path(os.getenv('CODEIMPACT_FRONTEND', str(ROOT / 'codeimpact/frontend/dist')))
+ALLOWED_HOSTS = {'localhost', '127.0.0.1', '::1'} | {
+    h.strip().lower() for h in os.getenv('CODEIMPACT_ALLOWED_HOSTS', '').split(',') if h.strip()}
 
 
 class AnalysisRequest(BaseModel):
@@ -152,6 +154,10 @@ app = FastAPI(title='CodeImpact AI', version='1.0.0', lifespan=lifespan)
 async def local_write_protection(request, call_next):
     # Prevent a random website from submitting local repository jobs via the browser.
     from urllib.parse import urlsplit
+    # Refuse unknown Host names (DNS rebinding would otherwise let a website read reports).
+    host = (urlsplit('//' + (request.headers.get('host') or '')).hostname or '').lower()
+    if host not in ALLOWED_HOSTS:
+        return PlainTextResponse('Unknown host. Open CodeImpact at http://127.0.0.1.', status_code=403)
     origin = request.headers.get('origin')
     if request.method not in {'GET', 'HEAD', 'OPTIONS'} and origin:
         if urlsplit(origin).netloc != request.headers.get('host'):

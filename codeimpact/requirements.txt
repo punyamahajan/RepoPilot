@@ -5,3 +5,5 @@ langchain-core==0.3.75
 requests==2.32.3
 pytest==8.4.2
 httpx==0.28.1
+cryptography==44.0.3
+keyring==25.6.0
