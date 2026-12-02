@@ -158,6 +158,16 @@ async def local_write_protection(request, call_next):
     host = (urlsplit('//' + (request.headers.get('host') or '')).hostname or '').lower()
     if host not in ALLOWED_HOSTS:
         return PlainTextResponse('Unknown host. Open CodeImpact at http://127.0.0.1.', status_code=403)
+    # This standalone FastAPI app is a development server with no login. It serves only
+    # this machine; the authenticated Flask dashboard is the deployable application.
+    import ipaddress
+    client = request.client.host if request.client else ''
+    try:
+        loopback = ipaddress.ip_address(client.split('%')[0]).is_loopback
+    except ValueError:
+        loopback = client == 'testclient'  # Starlette TestClient's synthetic peer
+    if not loopback or any(request.headers.get(h) for h in ('x-forwarded-for', 'forwarded', 'x-real-ip')):
+        return PlainTextResponse('The development API only serves this computer.', status_code=403)
     origin = request.headers.get('origin')
     if request.method not in {'GET', 'HEAD', 'OPTIONS'} and origin:
         if urlsplit(origin).netloc != request.headers.get('host'):

@@ -33,6 +33,11 @@ from codeimpact.graph import build_graph
 from codeimpact.engine import markdown_report
 from codeimpact import llm, remote
 from codeimpact.api import ALLOWED_ROOT
+from codeimpact.auth import AuthService
+from codeimpact.observability import configure_json_logging, validate_startup
+from codeimpact.operations import OperationalStore
+from dashboard.mobile_api import create_mobile_blueprint
+from dashboard import security
 
 service.watcher.start()
 CREDENTIALS = llm.CredentialStore(STATE / 'credentials.json')
@@ -57,6 +62,35 @@ PRESET_QUESTION_IDS = [
     "rag-03",
 ]
 app = Flask(__name__)
+# Behind a reverse proxy, trust exactly CODEIMPACT_PROXY_HOPS proxies for the client
+# address and scheme (so Secure cookies and HSTS work). Off by default: without a proxy
+# these headers are attacker-controlled. Requests carrying forwarding headers are never
+# treated as trusted-local, whatever this setting is.
+_PROXY_HOPS = int(os.getenv("CODEIMPACT_PROXY_HOPS", "0") or 0)
+if _PROXY_HOPS > 0:
+    from werkzeug.middleware.proxy_fix import ProxyFix
+
+    app.wsgi_app = ProxyFix(app.wsgi_app, x_for=_PROXY_HOPS, x_proto=_PROXY_HOPS)
+OPS_STORE = OperationalStore(STATE / "operations.sqlite3")
+OPS_AUTH = AuthService(OPS_STORE)
+if OPS_STORE.user_count() == 0 and os.getenv("CODEIMPACT_ADMIN_PASSWORD"):
+    OPS_AUTH.bootstrap(
+        os.getenv("CODEIMPACT_ADMIN_USERNAME", "admin"),
+        os.environ["CODEIMPACT_ADMIN_PASSWORD"],
+    )
+_STARTUP = validate_startup(STATE, OPS_STORE)
+configure_json_logging("codeimpact.app").info(
+    "startup_validation", extra={"event": "startup_validation", **_STARTUP}
+)
+app.register_blueprint(
+    create_mobile_blueprint(
+        OPS_STORE,
+        OPS_AUTH,
+        state_dir=STATE,
+        repository_resolver=resolve_repository,
+        evaluation_path=RESULTS_PATH,
+    )
+)
 
 
 # Host names the dashboard answers to. Anything else is refused, which stops DNS
@@ -74,6 +108,11 @@ def local_write_protection():
     if request.method not in {'GET', 'HEAD', 'OPTIONS'} and origin and urlsplit(origin).netloc != request.host:
         return jsonify({'error': 'Cross-origin writes are disabled.'}), 403
     request.codeimpact_session = request.cookies.get(SESSION_COOKIE) or secrets.token_urlsafe(24)
+
+
+# Registered after the Host/Origin guard so it runs second: login, RBAC and CSRF for
+# every non-public route (see dashboard/security.py for the full classification).
+security.install(app, OPS_AUTH)
 
 
 @app.after_request
@@ -326,21 +365,34 @@ def api_benchmark_series():
 
 @app.get("/")
 def index():
-    records = evaluation_records()
-    exercise5 = exercise5_data()
+    # Remote viewers who have not signed in get the page shell and the sign-in dialog,
+    # but none of the saved evaluation evidence (which can quote repository code).
+    restricted = not security.viewer_may_see_private_content()
+    records = [] if restricted else evaluation_records()
+    exercise5 = _empty_exercise5() if restricted else exercise5_data()
+    markdown_or_blank = (lambda path: "") if restricted else read_markdown
     return render_template(
         "index.html",
         rows=model_rows(records),
         models=MODELS,
         category_summaries=category_summaries(records),
-        evaluation_analysis=read_markdown("evaluation/ANALYSIS.md"),
-        pipeline_analysis=read_markdown("evaluation/RAG_PIPELINE_ANALYSIS.md"),
-        repository_analysis=read_markdown("evaluation/REPO_UNDERSTANDING.md"),
+        evaluation_analysis=markdown_or_blank("evaluation/ANALYSIS.md"),
+        pipeline_analysis=markdown_or_blank("evaluation/RAG_PIPELINE_ANALYSIS.md"),
+        repository_analysis=markdown_or_blank("evaluation/REPO_UNDERSTANDING.md"),
         exercise5=exercise5,
-        guardrail_analysis=read_markdown("evaluation/GUARDRAIL_ANALYSIS.md"),
-        output_test_analysis=read_markdown("evaluation/AI_OUTPUT_TEST_REPORT.md"),
-        benchmark_series=benchmark_dynamic_series(records),
+        guardrail_analysis=markdown_or_blank("evaluation/GUARDRAIL_ANALYSIS.md"),
+        output_test_analysis=markdown_or_blank("evaluation/AI_OUTPUT_TEST_REPORT.md"),
+        benchmark_series=benchmark_dynamic_series(records) if records else None,
+        restricted=restricted,
     )
+
+
+def _empty_exercise5():
+    return {
+        "guardrails": {"available": False, "total": 0, "passed": 0, "false_accepts": 0, "refused_total": 0,
+                       "false_refusals": 0, "supported_total": 0, "blocked_before_model": 0, "rows": []},
+        "output_tests": {"total": 0, "passed": 0, "rows": []},
+    }
 
 
 @app.route('/codeimpact')
@@ -516,6 +568,61 @@ def health():
         return jsonify({"status": "ok", "ingestion": response.json()})
     except Exception as exc:
         return jsonify({"status": "degraded", "error": str(exc)}), 503
+
+
+@app.get("/ready")
+def readiness():
+    result = validate_startup(STATE, OPS_STORE)
+    status = 200 if result["ready"] else 503
+    response = jsonify({"status": "ready" if result["ready"] else "not_ready", **result})
+    response.headers["Cache-Control"] = "no-store"
+    return response, status
+
+
+@app.get("/manifest.webmanifest")
+def pwa_manifest():
+    return send_from_directory(
+        os.path.join(ROOT, "dashboard", "static", "pwa"),
+        "manifest.webmanifest",
+        mimetype="application/manifest+json",
+    )
+
+
+# Files whose change must trigger the PWA update flow.
+_PWA_SHELL_FILES = (
+    Path(ROOT) / "dashboard" / "static" / "pwa" / "service-worker.js",
+    Path(ROOT) / "dashboard" / "static" / "pwa" / "manifest.webmanifest",
+    Path(ROOT) / "dashboard" / "static" / "command-centre.js",
+    Path(ROOT) / "dashboard" / "static" / "command-centre.css",
+    Path(ROOT) / "dashboard" / "templates" / "offline.html",
+)
+
+
+def pwa_release_id():
+    """Content hash of the offline shell plus the optional CODEIMPACT_RELEASE label.
+
+    Served inside the worker script, so any deployment that changes these files (or the
+    release label) produces a byte-different worker and browsers offer the update.
+    """
+    digest = hashlib.sha256(os.getenv("CODEIMPACT_RELEASE", "").encode("utf-8"))
+    for path in _PWA_SHELL_FILES:
+        digest.update(path.read_bytes() if path.exists() else b"missing")
+    return digest.hexdigest()[:16]
+
+
+@app.get("/service-worker.js")
+def pwa_service_worker():
+    script = (Path(ROOT) / "dashboard" / "static" / "pwa" / "service-worker.js").read_text(encoding="utf-8")
+    script = script.replace("const CACHE_VERSION = '2';", f"const CACHE_VERSION = '{pwa_release_id()}';", 1)
+    response = app.response_class(script, mimetype="application/javascript")
+    response.headers["Service-Worker-Allowed"] = "/"
+    response.headers["Cache-Control"] = "no-cache"
+    return response
+
+
+@app.get("/offline")
+def pwa_offline():
+    return render_template("offline.html")
 
 
 OLLAMA_BASE_URL = os.getenv("OLLAMA_BASE_URL", "http://host.docker.internal:11434").rstrip("/")
@@ -756,7 +863,24 @@ def ask():
     return jsonify(payload)
 
 
+def _development_bind_host():
+    """The Werkzeug development server must never listen beyond this computer."""
+    import ipaddress
+
+    host = os.getenv("BIND_HOST", "127.0.0.1")
+    try:
+        loopback = host == "localhost" or ipaddress.ip_address(host).is_loopback
+    except ValueError:
+        loopback = False
+    if not loopback:
+        raise SystemExit(
+            f"Refusing to start the development server on {host!r}. Serve remote users with a WSGI "
+            "server behind an HTTPS reverse proxy (see DEPLOYMENT.md)."
+        )
+    return host
+
+
 if __name__ == "__main__":
     # Only this computer may reach the dashboard: it can use the saved model key.
-    app.run(host=os.getenv("BIND_HOST", "127.0.0.1"), port=5050)
+    app.run(host=_development_bind_host(), port=5050)
 

@@ -100,6 +100,28 @@ services:
       start_period: 10s
     restart: unless-stopped
 
+  watchdog:
+    # Single persistent Watchdog worker. It shares the dashboard image and the same
+    # .codeimpact state, and holds a database lease so only one owner ever runs.
+    build:
+      context: .
+      dockerfile: dashboard/Dockerfile
+    environment:
+      CODEIMPACT_WATCHDOG_INTERVAL: ${CODEIMPACT_WATCHDOG_INTERVAL:-15}
+      CODEIMPACT_DISK_ALERT_PERCENT: ${CODEIMPACT_DISK_ALERT_PERCENT:-90}
+      CODEIMPACT_MEMORY_ALERT_PERCENT: ${CODEIMPACT_MEMORY_ALERT_PERCENT:-92}
+    command: python -m codeimpact.worker
+    volumes:
+      - ./codeimpact:/repopilot/codeimpact
+      - ./dashboard:/repopilot/dashboard
+      - ./.codeimpact:/repopilot/.codeimpact
+    depends_on:
+      dashboard:
+        condition: service_healthy
+    # SIGTERM is handled: the current iteration finishes and the lease is released.
+    stop_grace_period: 60s
+    restart: unless-stopped
+
   evaluation:
     build:
       context: .

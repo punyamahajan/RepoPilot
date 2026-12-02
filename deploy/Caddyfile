@@ -1,0 +1,25 @@
+# HTTPS reverse proxy for CodeImpact (Caddy obtains and renews certificates itself).
+# Replace codeimpact.example.com through the CODEIMPACT_PUBLIC_HOST variable.
+{$CODEIMPACT_PUBLIC_HOST} {
+	encode gzip
+
+	# Defence in depth: the service worker and API already avoid caching private data.
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "no-referrer"
+		-Server
+	}
+
+	# Bodies larger than the application's own 1 MB limit are refused at the edge.
+	request_body {
+		max_size 2MB
+	}
+
+	reverse_proxy dashboard:5050 {
+		# Caddy sets X-Forwarded-For/-Proto; CodeImpact trusts exactly one hop
+		# (CODEIMPACT_PROXY_HOPS=1) and never treats forwarded requests as local.
+		header_up Host {host}
+	}
+}

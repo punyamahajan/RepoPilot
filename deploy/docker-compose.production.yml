@@ -1,0 +1,47 @@
+# Production overlay: HTTPS on 443 via Caddy, login required for every request,
+# dashboard reachable only through the proxy.
+#
+#   set CODEIMPACT_PUBLIC_HOST=codeimpact.example.com
+#   docker compose -f docker-compose.yml -f deploy/docker-compose.production.yml up -d dashboard watchdog proxy
+#   docker compose exec dashboard python -m codeimpact.admin create-user admin
+#
+# Requires Docker Compose v2.24+ (for !reset).
+services:
+  dashboard:
+    environment:
+      CODEIMPACT_AUTH_MODE: required
+      CODEIMPACT_PROXY_HOPS: "1"
+      CODEIMPACT_COOKIE_SECURE: "1"
+      CODEIMPACT_ALLOWED_HOSTS: ${CODEIMPACT_PUBLIC_HOST:?set CODEIMPACT_PUBLIC_HOST}
+      CODEIMPACT_RELEASE: ${CODEIMPACT_RELEASE:-}
+      CODEIMPACT_BACKUP_MIRROR_DIR: ${CODEIMPACT_BACKUP_MIRROR_DIR:-}
+    # Not published on the host at all; only the proxy can reach it.
+    ports: !reset []
+    expose:
+      - "5050"
+
+  watchdog:
+    environment:
+      CODEIMPACT_ALERT_WEBHOOK_URL: ${CODEIMPACT_ALERT_WEBHOOK_URL:-}
+      CODEIMPACT_ALERT_WEBHOOK_STYLE: ${CODEIMPACT_ALERT_WEBHOOK_STYLE:-json}
+      CODEIMPACT_ALERT_WEBHOOK_TOKEN: ${CODEIMPACT_ALERT_WEBHOOK_TOKEN:-}
+
+  proxy:
+    image: caddy:2
+    environment:
+      CODEIMPACT_PUBLIC_HOST: ${CODEIMPACT_PUBLIC_HOST:?set CODEIMPACT_PUBLIC_HOST}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      dashboard:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  caddy-data:
+  caddy-config:

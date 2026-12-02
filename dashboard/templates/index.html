@@ -4,6 +4,14 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CodeImpact AI</title>
 <meta name="description" content="AI-powered repository change impact analysis and intelligent code Q&A">
+<meta name="theme-color" content="#fbd509">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/static/pwa/codeimpact-icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/static/pwa/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="CodeImpact">
+<link rel="stylesheet" href="/static/command-centre.css">
+<script src="/static/command-centre.js" defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -87,7 +95,7 @@ a{color:var(--accent);text-decoration:none}
 .dot-y{background:#f59e0b}
 .dot-g{background:#10b981}
 .plus-terminal-title{font-weight:600;letter-spacing:.04em;color:#cbd5e1}
-.plus-terminal-body{padding:24px}
+.plus-terminal-body{padding:24px;min-width:0;overflow-x:auto}
 
 /* UI Kicker & Panel Typography */
 .ui-kicker{display:inline-flex;align-items:center;gap:5px;font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
@@ -162,7 +170,7 @@ a{color:var(--accent);text-decoration:none}
 .reason-card .label{font:700 10.5px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);display:block;margin-top:8px}
 .reason-card ul{margin:4px 0 0;padding-left:18px}
 .reason-card pre{margin:8px 0 0;font-size:12px}
-@media(max-width:900px){.ripple{grid-template-columns:1fr}}
+@media(max-width:900px){.ripple{grid-template-columns:minmax(0,1fr)}.ripple-col,.ripple-card{min-width:0}}
 .cloned-list{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .cloned-list button{background:rgba(255,255,255,0.04);border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:4px 12px;font:12px var(--mono);cursor:pointer}
 .cloned-list button:hover{border-color:var(--motion-yellow)}
@@ -345,13 +353,13 @@ summary{cursor:pointer;font-weight:600;color:#94a3b8}
 .empty-state strong{color:var(--ink);display:block;margin-bottom:4px}
 .empty-icon{display:grid;place-items:center;width:48px;height:48px;margin:0 auto 14px;border-radius:12px;background:rgba(251,213,9,0.12);color:var(--motion-yellow);font-size:22px}
 
-@media(max-width:1080px){.kpi-grid{grid-template-columns:repeat(2,1fr)}.workspace{grid-template-columns:1fr}.guardrail-grid{grid-template-columns:repeat(3,1fr)}.charts-row{grid-template-columns:1fr}.motion-hero-card{max-width:480px}}
-@media(max-width:960px){.motion-topbar-inner{flex-wrap:wrap;padding:14px 20px;gap:14px}.motion-nav-links{overflow-x:auto;max-width:100%;padding-bottom:4px;gap:10px}.motion-readout-inner{grid-template-columns:repeat(2,1fr);gap:12px;padding:12px 20px}}
-@media(max-width:760px){.container{padding:0 16px}.kpi-grid{grid-template-columns:1fr}.topbar-inner{flex-direction:column;align-items:flex-start}.nav-pills{width:100%;overflow-x:auto}.guardrail-grid{grid-template-columns:1fr 1fr}.charts-row{grid-template-columns:1fr}.motion-canvas-container{min-height:500px}.motion-hero-content{padding:36px 16px}.motion-hero-card{padding:32px 24px;max-width:100%}.motion-card-actions{gap:14px}}
-@media(max-width:540px){.motion-readout-inner{grid-template-columns:1fr;gap:8px}}
+@media(max-width:1080px){.kpi-grid,.motion-kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.workspace{grid-template-columns:1fr}.guardrail-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.charts-row{grid-template-columns:1fr}.motion-hero-card{max-width:480px}}
+@media(max-width:960px){.motion-topbar-inner{flex-wrap:wrap;padding:14px 20px;gap:14px}.motion-nav-links{overflow-x:auto;max-width:100%;padding-bottom:4px;gap:10px}.motion-readout-inner{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:12px 20px}}
+@media(max-width:760px){.container{padding:0 16px}.kpi-grid{grid-template-columns:minmax(0,1fr)}.topbar-inner{flex-direction:column;align-items:flex-start}.nav-pills{width:100%;overflow-x:auto}.guardrail-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.charts-row{grid-template-columns:1fr}.motion-canvas-container{min-height:500px}.motion-hero-content{padding:36px 16px}.motion-hero-card{padding:32px 24px;max-width:100%}.motion-card-actions{gap:14px}}
+@media(max-width:540px){.motion-readout-inner{grid-template-columns:1fr;gap:8px}.motion-kpi-grid{grid-template-columns:1fr}.motion-graph-tabs{display:flex;max-width:100%;overflow-x:auto}.motion-graph-tab{flex:none}.eval-table{min-width:660px}.motion-footer-inner{padding:0 16px;align-items:flex-start}.motion-footer-nav{flex-wrap:wrap;gap:10px 16px;max-width:100%}.motion-footer-status{max-width:100%}.footer-status-pill{white-space:normal}.motion-footer-bottom{padding:16px 16px 0;gap:8px;flex-wrap:wrap}}
 </style>
 </head>
-<body>
+<body data-restricted="{{ 'true' if restricted else 'false' }}">
 
 <!-- ═══════ MOTION UI HERO SECTION ═══════ -->
 <div class="motion-hero-wrapper" id="motionHero">
@@ -375,6 +383,7 @@ summary{cursor:pointer;font-weight:600;color:#94a3b8}
         <a class="active" href="#impact">Impact Analysis</a>
         <a href="#eval">Evaluation</a>
         <a href="#guardrails">Guardrails</a>
+        <a href="#commandCentre">Command Centre</a>
       </nav>
     </div>
   </header>
@@ -857,6 +866,106 @@ summary{cursor:pointer;font-weight:600;color:#94a3b8}
   </div>
 </section>
 
+<hr class="section-divider">
+
+<!-- ═══════ MOBILE COMMAND CENTRE ═══════ -->
+<section class="motion-section" id="commandCentre" aria-labelledby="commandCentreTitle">
+  <div class="fresh-section-heading">
+    <div class="fresh-section-index"><span class="index-num">05</span><span class="index-title">Mobile Operations</span></div>
+    <div class="fresh-section-copy">
+      <h2 id="commandCentreTitle">Unified command centre</h2>
+      <p class="section-desc">Authenticated operational access to the same reports, Watchdog, services, alerts, backups, and evidence used by the primary application.</p>
+    </div>
+  </div>
+  <div class="cc-shell">
+    <div class="cc-offline" id="ccOffline">Offline — live data and administrative controls are unavailable.</div>
+    <div class="cc-update" id="ccUpdate" hidden><span>A new version of CodeImpact is ready.</span><button class="cc-btn primary" id="ccUpdateApply" type="button">Reload to update</button></div>
+    <div class="cc-head">
+      <div class="cc-head-copy"><h3>Operations console</h3><p id="ccIdentity">Authentication required</p></div>
+      <span class="cc-connection" id="ccConnection">Connecting</span>
+    </div>
+    <div class="cc-tabs" role="tablist" aria-label="Command centre sections">
+      <button class="cc-tab" role="tab" aria-selected="true" data-cc-tab="overview">Overview</button>
+      <button class="cc-tab" role="tab" aria-selected="false" data-cc-tab="insights">Insights</button>
+      <button class="cc-tab" role="tab" aria-selected="false" data-cc-tab="reports">Reports</button>
+      <button class="cc-tab" role="tab" aria-selected="false" data-cc-tab="watchdog">Watchdog</button>
+      <button class="cc-tab" role="tab" aria-selected="false" data-cc-tab="services">Services</button>
+      <button class="cc-tab" role="tab" aria-selected="false" data-cc-tab="alerts">Alerts</button>
+      <button class="cc-tab" role="tab" aria-selected="false" data-cc-tab="backup">Backup</button>
+      <button class="cc-tab" role="tab" aria-selected="false" data-cc-tab="settings">Settings</button>
+    </div>
+    <div class="cc-body">
+      <section class="cc-pane" role="tabpanel" data-cc-pane="overview"><div class="cc-loading">Loading live operational status…</div></section>
+      <section class="cc-pane" role="tabpanel" data-cc-pane="insights" hidden>
+        <div class="cc-toolbar"><h4>Company intelligence and measured metrics</h4></div>
+        <div class="cc-notice">Company-fit and ROI results are illustrative estimates. They are not measured customer outcomes.</div>
+        <form class="cc-form" id="ccCompanyForm">
+          <label class="cc-field"><span>Generic company profile</span><select name="profile"><option value="startup">Startup</option><option value="scaleup">Mid-size / scale-up</option><option value="enterprise">Enterprise</option></select></label>
+          <div class="cc-form-actions"><button class="cc-btn primary" type="submit">Calculate fit</button></div>
+        </form>
+        <div id="ccCompanyResult" class="cc-list"></div>
+        <form class="cc-form" id="ccRoiForm">
+          <label class="cc-field"><span>Engineers</span><input name="engineers" type="number" min="1" max="100000" value="20"></label>
+          <label class="cc-field"><span>Currency</span><select name="currency"><option>USD</option><option>INR</option></select></label>
+          <div class="cc-form-actions"><button class="cc-btn primary" type="submit">Calculate scenarios</button></div>
+        </form>
+        <div id="ccRoiResult" class="cc-grid"></div>
+        <div id="ccMetricsResult" class="cc-list" style="margin-top:16px"></div>
+      </section>
+      <section class="cc-pane" role="tabpanel" data-cc-pane="reports" hidden><div class="cc-loading">Loading report history…</div></section>
+      <section class="cc-pane" role="tabpanel" data-cc-pane="watchdog" hidden>
+        <div class="cc-toolbar"><h4>Persistent repository monitoring</h4><a class="cc-btn" href="#impact">Open manual analysis</a></div>
+        <form class="cc-form" id="ccTargetForm" data-cc-requires="monitoring.write">
+          <label class="cc-field"><span>Target name</span><input name="name" maxlength="120" required placeholder="RepoPilot"></label>
+          <label class="cc-field"><span>Repository inside configured root</span><input name="repository" required value="."></label>
+          <div class="cc-form-actions"><button class="cc-btn primary" type="submit">Add monitoring target</button></div>
+        </form>
+        <div id="ccTargets" class="cc-list"></div><div id="ccJobs" class="cc-list" style="margin-top:16px"></div>
+      </section>
+      <section class="cc-pane" role="tabpanel" data-cc-pane="services" hidden><div class="cc-loading">Checking real services…</div></section>
+      <section class="cc-pane" role="tabpanel" data-cc-pane="alerts" hidden><div class="cc-loading">Loading alerts and notifications…</div></section>
+      <section class="cc-pane" role="tabpanel" data-cc-pane="backup" hidden>
+        <div class="cc-toolbar"><h4>Backup and recovery</h4><div class="cc-actions" data-cc-requires="backup.create"><button class="cc-btn primary" id="ccCreateBackup" type="button">Create verified backup</button></div></div>
+        <div class="cc-notice">Backups protect the operational database and analysis reports. Credentials and API keys are deliberately excluded. Restore tests run in isolation and never overwrite the active application.</div>
+        <div id="ccBackups" class="cc-list"></div>
+      </section>
+      <section class="cc-pane" role="tabpanel" data-cc-pane="settings" hidden>
+        <div class="cc-toolbar"><h4>Session and application</h4><div class="cc-actions"><button class="cc-btn" id="ccInstall" type="button" disabled>Install app</button><button class="cc-btn danger" id="ccLogout" type="button">Sign out</button></div></div>
+        <div class="cc-grid"><div class="cc-card"><h5>Signed in</h5><div class="cc-meta" id="ccUserDetail">—</div></div><div class="cc-card"><h5>Notifications</h5><div class="cc-meta">Persistent in-app notifications are active. Browser Push requires external provider configuration.</div></div><div class="cc-card"><h5>Offline safety</h5><div class="cc-meta">Static shell only. Private API responses and credentials are never cached.</div></div></div>
+        <div class="cc-admin" data-cc-requires="users.manage" hidden>
+          <div class="cc-toolbar"><h4>Users and sessions</h4></div>
+          <form class="cc-form" id="ccUserForm">
+            <label class="cc-field"><span>Username</span><input name="username" autocomplete="off" required maxlength="80"></label>
+            <label class="cc-field"><span>Role</span><select name="role"><option value="read_only">Read only</option><option value="operational">Operational</option><option value="administrator">Administrator</option></select></label>
+            <label class="cc-field"><span>Initial password (12+ characters)</span><input name="password" type="password" autocomplete="new-password" required minlength="12" maxlength="512"></label>
+            <div class="cc-form-actions"><button class="cc-btn primary" type="submit">Create user</button></div>
+          </form>
+          <div id="ccUsers" class="cc-list"></div>
+        </div>
+        <div class="cc-admin" data-cc-requires="audit.read" hidden>
+          <div class="cc-toolbar"><h4>Audit history</h4></div>
+          <div id="ccAudit" class="cc-list"></div>
+        </div>
+      </section>
+    </div>
+  </div>
+</section>
+
+<div class="cc-toast" id="ccToast" role="status" aria-live="polite"></div>
+
+<dialog class="cc-dialog" id="ccAuthDialog" aria-labelledby="ccAuthTitle">
+  <div class="cc-dialog-body">
+    <h2 id="ccAuthTitle">Sign in to operations</h2>
+    <p id="ccAuthHelp">Use an authorized CodeImpact account.</p>
+    <form id="ccAuthForm">
+      <label class="cc-field"><span>Username</span><input name="username" autocomplete="username" required maxlength="80"></label>
+      <label class="cc-field"><span>Password</span><input name="password" type="password" autocomplete="current-password" required minlength="12" maxlength="512"></label>
+      <div class="cc-auth-error" id="ccAuthError" role="alert"></div>
+      <button class="cc-btn primary" type="submit">Continue</button>
+    </form>
+  </div>
+</dialog>
+
 </div><!-- end .container -->
 
 <!-- ═══════ MOTION UI SITE FOOTER ═══════ -->
@@ -886,6 +995,7 @@ summary{cursor:pointer;font-weight:600;color:#94a3b8}
       <a href="#impact">Impact</a>
       <a href="#eval">Benchmarks</a>
       <a href="#guardrails">Guardrails</a>
+      <a href="#commandCentre">Command Centre</a>
     </nav>
   </div>
   <div class="motion-footer-bottom">

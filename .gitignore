@@ -14,3 +14,11 @@ build/
 .codeimpact/credentials.json
 .codeimpact/credentials.enc
 .codeimpact/*.tmp
+# Operational state: password/session hashes, audit history and backup archives.
+.codeimpact/operations.sqlite3
+.codeimpact/operations.sqlite3-wal
+.codeimpact/operations.sqlite3-shm
+.codeimpact/backups/
+.codeimpact/.write-probe*
+# Local browser-automation logs.
+.playwright-cli/

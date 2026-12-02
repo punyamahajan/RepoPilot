@@ -183,7 +183,17 @@ class DashboardProviderTests(unittest.TestCase):
             response = self.client.get('/api/llm/config', headers={'Host': host})
             self.assertEqual(response.status_code, 200, host)
         with patch('dashboard.app.ALLOWED_HOSTS', {'codeimpact.lan'}):
-            self.assertEqual(self.client.get('/api/llm/config', headers={'Host': 'codeimpact.lan'}).status_code, 200)
+            # A configured host passes the DNS-rebinding guard (it is not refused as an
+            # unknown host), but a non-loopback host is no longer trusted anonymously:
+            # model settings require a signed-in operations session.
+            anonymous = self.client.get('/api/llm/config', headers={'Host': 'codeimpact.lan'})
+            self.assertEqual(anonymous.status_code, 401)
+            self.assertEqual(anonymous.get_json()['code'], 'authentication_required')
+            from dashboard.app import OPS_AUTH
+            session = {'session_hash': 'h', 'user_id': 'u', 'username': 'admin', 'role': 'administrator',
+                       'csrf_hash': 'c', 'expires_at': '2999-01-01T00:00:00+00:00'}
+            with patch.object(OPS_AUTH, 'authenticate', return_value=session):
+                self.assertEqual(self.client.get('/api/llm/config', headers={'Host': 'codeimpact.lan'}).status_code, 200)
 
     def test_saved_key_is_never_sent_to_a_different_base_url(self):
         self.client.post('/api/llm/config', json={'provider': 'openrouter', 'model': 'm', 'api_key': 'sk-or-saved-9999'})
