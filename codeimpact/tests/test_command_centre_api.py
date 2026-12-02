@@ -325,3 +325,29 @@ def test_api_errors_are_structured_and_unknown_backup_ids_rejected(system):
     assert bad.status_code == 400
     body = bad.get_json()
     assert set(body) == {"error", "request_id"} and body["error"]["code"] == "backup_invalid"
+
+
+def test_login_rate_limit_is_shared_by_every_web_container(tmp_path):
+    """Two app instances on one database (two load-balanced containers) share one limit."""
+    state = tmp_path / "shared"
+    first, second = build(state.parent / "a"), None
+    # Point a second, independent app at the SAME database to mimic a second container.
+    store = OperationalStore(state.parent / "a" / "state" / "operations.sqlite3")
+    other = Flask("second-container")
+    other.register_blueprint(create_mobile_blueprint(store, AuthService(store), state_dir=state.parent / "a" / "state",
+                                                     repository_resolver=lambda v: tmp_path, evaluation_path=tmp_path / "e"))
+    remote = {"REMOTE_ADDR": "198.51.100.9"}
+    wrong = {"username": "admin", "password": "wrong password!!"}
+    codes = []
+    for index in range(6):
+        app = first["app"] if index % 2 == 0 else other
+        codes.append(app.test_client().post(f"{PREFIX}/auth/login", json=wrong, environ_base=remote).status_code)
+    assert codes[:5] == [401] * 5 and codes[5] == 429
+
+
+def test_rate_limit_window_expires(tmp_path):
+    store = OperationalStore(tmp_path / "ops.sqlite3")
+    assert all(store.allow_attempt("k", attempts=2, window_seconds=60, now=1000 + i) for i in range(2))
+    assert store.allow_attempt("k", attempts=2, window_seconds=60, now=1010) is False
+    assert store.allow_attempt("k", attempts=2, window_seconds=60, now=1100) is True  # window passed
+    assert store.allow_attempt("other", attempts=2, window_seconds=60, now=1010) is True

@@ -22,6 +22,7 @@ x-app: &app
     CODEIMPACT_ALERT_WEBHOOK_STYLE: ${CODEIMPACT_ALERT_WEBHOOK_STYLE:-json}
     CODEIMPACT_ALERT_WEBHOOK_TOKEN: ${CODEIMPACT_ALERT_WEBHOOK_TOKEN:-}
     CODEIMPACT_WATCHDOG_INTERVAL: ${CODEIMPACT_WATCHDOG_INTERVAL:-30}
+    CODEIMPACT_LOCAL_MODELS: "0"   # no Ollama in the cloud: users add their own API key
   volumes:
     - state:/app/.codeimpact
     - keys:/run/codeimpact-keys
@@ -40,9 +41,12 @@ services:
   dashboard:
     <<: *app
     expose: ["5050"]
+    # Several identical web containers behind Caddy (load balanced, sticky sessions).
+    # They share the database and reports volume; only one Watchdog worker runs.
     deploy:
+      replicas: ${CODEIMPACT_WEB_REPLICAS:-2}
       resources:
-        limits: {cpus: "1.5", memory: 1g}
+        limits: {cpus: "1.0", memory: 768m}
 
   watchdog:
     <<: *app

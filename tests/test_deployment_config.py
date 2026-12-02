@@ -56,7 +56,7 @@ def test_cloud_compose_exposes_only_the_proxy_and_requires_login():
         assert "state:/app/.codeimpact" in service["volumes"]
     assert services["watchdog"]["command"] == ["python", "-m", "codeimpact.worker"]
     caddy = (DEPLOY / "Caddyfile").read_text(encoding="utf-8")
-    assert "reverse_proxy dashboard:5050" in caddy
+    assert "name dashboard" in caddy and "port 5050" in caddy  # load-balanced dashboard containers
 
 
 def test_vm_setup_script_targets_the_deployment_branch_and_keeps_lf():
@@ -66,3 +66,16 @@ def test_vm_setup_script_targets_the_deployment_branch_and_keeps_lf():
     assert text.startswith("#!/usr/bin/env bash") and "set -euo pipefail" in text
     assert "feature/unified-mobile-integration" in text and "download.docker.com" in text
     assert "*.sh text eol=lf" in (ROOT / ".gitattributes").read_text(encoding="utf-8")
+
+
+def test_web_tier_is_load_balanced_with_sticky_sessions_and_one_worker():
+    yaml = pytest.importorskip("yaml")
+    compose = yaml.safe_load((DEPLOY / "docker-compose.cloud.yml").read_text(encoding="utf-8"))
+    services = compose["services"]
+    assert services["dashboard"]["deploy"]["replicas"] == "${CODEIMPACT_WEB_REPLICAS:-2}"
+    assert "replicas" not in services["watchdog"].get("deploy", {})  # single Watchdog owner
+    assert services["dashboard"]["environment"]["CODEIMPACT_LOCAL_MODELS"] == "0"
+    caddy = (DEPLOY / "Caddyfile").read_text(encoding="utf-8")
+    for directive in ("dynamic a", "name dashboard", "port 5050", "lb_policy cookie", "lb_try_duration",
+                      "fail_duration", "max_fails", "unhealthy_status"):
+        assert directive in caddy, directive

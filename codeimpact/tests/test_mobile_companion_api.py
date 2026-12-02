@@ -158,3 +158,28 @@ def test_website_questions_are_recorded_with_the_signed_in_user(monkeypatch, tmp
     saved = store.list_questions()
     assert saved and saved[0]["question"] == "Where are fees computed?" and saved[0]["asked_by"] == "local"
     assert saved[0]["repository"] == "data/codeimpact_demo"
+
+
+def test_cloud_server_without_local_models_explains_how_to_add_a_key(monkeypatch):
+    import dashboard.app as web
+    monkeypatch.setattr(web, "LOCAL_MODELS_ENABLED", False)
+    client = web.app.test_client()
+    local = {"REMOTE_ADDR": "127.0.0.1"}
+    ask = client.post("/api/ask", json={"question": "q", "model": "active", "repository": "data/codeimpact_demo"}, environ_base=local)
+    assert ask.status_code == 400 and ask.get_json()["code"] == "model_not_configured"
+    assert "Model settings" in ask.get_json()["error"]
+    providers = client.get("/api/llm/providers", environ_base=local).get_json()
+    assert providers["benchmark_models"] == [] and providers["local_models"] is False
+    page = client.get("/", environ_base=local).get_data(as_text=True)
+    assert "(local benchmark)" not in page
+
+
+def test_cloud_analysis_without_a_model_runs_static_analysis(monkeypatch):
+    import dashboard.app as web
+    captured = {}
+    monkeypatch.setattr(web, "LOCAL_MODELS_ENABLED", False)
+    monkeypatch.setattr(web.service, "submit", lambda req, llm_config: captured.update(use_llm=req.use_llm) or {"id": "job"})
+    response = web.app.test_client().post("/api/analyses", json={"description": "change fee", "use_llm": True, "model": "active",
+                                                                  "repository": "data/codeimpact_demo"},
+                                          environ_base={"REMOTE_ADDR": "127.0.0.1"})
+    assert response.status_code == 202 and captured["use_llm"] is False

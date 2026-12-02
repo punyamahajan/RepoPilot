@@ -1,9 +1,8 @@
-# HTTPS reverse proxy for CodeImpact (Caddy obtains and renews certificates itself).
-# Replace codeimpact.example.com through the CODEIMPACT_PUBLIC_HOST variable.
+# HTTPS reverse proxy and load balancer for CodeImpact.
+# Caddy obtains and renews the certificate for CODEIMPACT_PUBLIC_HOST automatically.
 {$CODEIMPACT_PUBLIC_HOST} {
-	encode gzip
+	encode zstd gzip
 
-	# Defence in depth: the service worker and API already avoid caching private data.
 	header {
 		Strict-Transport-Security "max-age=31536000"
 		X-Content-Type-Options "nosniff"
@@ -17,9 +16,28 @@
 		max_size 2MB
 	}
 
-	reverse_proxy dashboard:5050 {
-		# Caddy sets X-Forwarded-For/-Proto; CodeImpact trusts exactly one hop
-		# (CODEIMPACT_PROXY_HOPS=1) and never treats forwarded requests as local.
+	reverse_proxy {
+		# Every running "dashboard" container (docker compose --scale / replicas).
+		# Docker's DNS returns one address per container; refreshed every 10 s.
+		dynamic a {
+			name dashboard
+			port 5050
+			refresh 10s
+		}
+
+		# Sticky sessions: a browser stays on one container, so an analysis it started
+		# and its per-session model settings stay visible. New visitors are spread out.
+		lb_policy cookie codeimpact_lb
+		# If a container is down, retry another one for up to 10 s instead of failing.
+		lb_try_duration 10s
+		lb_try_interval 250ms
+		# Passive health checks (active checks do not run for dynamic upstreams):
+		# a container returning errors is taken out of rotation for 30 s.
+		fail_duration 30s
+		max_fails 3
+		unhealthy_status 502 503 504
+
+		# CodeImpact trusts exactly one proxy hop (CODEIMPACT_PROXY_HOPS=1).
 		header_up Host {host}
 	}
 }

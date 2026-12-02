@@ -150,6 +150,12 @@ class OperationalStore:
                     read_at TEXT
                 );
 
+                CREATE TABLE IF NOT EXISTS auth_attempts (
+                    key TEXT NOT NULL,
+                    attempted_at REAL NOT NULL
+                );
+                CREATE INDEX IF NOT EXISTS idx_auth_attempts_key ON auth_attempts(key, attempted_at);
+
                 CREATE TABLE IF NOT EXISTS qa_history (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
                     question TEXT NOT NULL,
@@ -564,6 +570,19 @@ class OperationalStore:
         for row in rows:
             summary.setdefault(row["channel"], {})[row["status"]] = row["total"]
         return summary
+
+    # Shared rate limiting ---------------------------------------------------------------
+    def allow_attempt(self, key: str, *, attempts: int, window_seconds: float, now: float | None = None) -> bool:
+        """Sliding-window limiter shared by every web container using this database."""
+        import time as _time
+        current = _time.time() if now is None else now
+        with self.transaction(immediate=True) as connection:
+            connection.execute("DELETE FROM auth_attempts WHERE attempted_at <= ?", (current - window_seconds,))
+            used = connection.execute("SELECT COUNT(*) FROM auth_attempts WHERE key=?", (key,)).fetchone()[0]
+            if used >= attempts:
+                return False
+            connection.execute("INSERT INTO auth_attempts(key, attempted_at) VALUES (?, ?)", (key, current))
+            return True
 
     # Repository Q&A history ------------------------------------------------------------
     QA_ANSWER_LIMIT = 8000

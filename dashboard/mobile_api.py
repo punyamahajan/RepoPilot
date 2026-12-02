@@ -2,14 +2,12 @@
 
 from __future__ import annotations
 
-from collections import defaultdict, deque
 from collections.abc import Mapping
 from functools import wraps
 import json
 import logging
 import os
 from pathlib import Path
-import threading
 import time
 from typing import Any, Callable
 import uuid
@@ -43,22 +41,19 @@ def _plain(value: Any) -> Any:
 
 
 class _LoginLimiter:
-    def __init__(self, attempts: int = 5, window_seconds: int = 60):
+    """Login/bootstrap rate limit stored in the shared database.
+
+    Kept in SQLite (not process memory) so the limit holds across every web container
+    behind the load balancer and survives restarts.
+    """
+
+    def __init__(self, store: OperationalStore, attempts: int = 5, window_seconds: int = 60):
+        self.store = store
         self.attempts = attempts
         self.window_seconds = window_seconds
-        self.events: dict[str, deque[float]] = defaultdict(deque)
-        self.lock = threading.Lock()
 
     def allowed(self, key: str) -> bool:
-        now = time.monotonic()
-        with self.lock:
-            events = self.events[key]
-            while events and events[0] <= now - self.window_seconds:
-                events.popleft()
-            if len(events) >= self.attempts:
-                return False
-            events.append(now)
-            return True
+        return self.store.allow_attempt(key, attempts=self.attempts, window_seconds=self.window_seconds)
 
 
 def create_mobile_blueprint(
@@ -98,7 +93,7 @@ def create_mobile_blueprint(
     )
     evaluation_file = Path(evaluation_path).resolve()
     report_index = ReportIndex(reports_directory)
-    limiter = _LoginLimiter()
+    limiter = _LoginLimiter(store)
     bp = Blueprint("mobile_api", __name__, url_prefix=API_PREFIX)
 
     def error(message: str, status: int, code: str) -> tuple[Response, int]:

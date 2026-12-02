@@ -54,6 +54,11 @@ OUTPUT_TEST_RESULTS_PATH = os.getenv(
 INGESTION_URL = os.getenv("INGESTION_SERVICE_URL", "http://localhost:5001").rstrip("/")
 LLM_URL = os.getenv("LLM_SERVICE_URL", "http://localhost:5000").rstrip("/")
 MODELS = [x.strip() for x in os.getenv("EVALUATION_MODELS", "codellama,starcoder2,qwen2.5-coder").split(",") if x.strip()]
+# Cloud servers run no Ollama: CODEIMPACT_LOCAL_MODELS=0 hides the local benchmark models
+# and asks people to add their own provider key in Model settings instead.
+LOCAL_MODELS_ENABLED = os.getenv("CODEIMPACT_LOCAL_MODELS", "1").strip() != "0"
+NO_LOCAL_MODEL_MESSAGE = ("This server has no local AI models. Open Model settings, choose a provider "
+                          "(OpenAI, Gemini, Groq, OpenRouter...) and add your API key, then try again.")
 PRESET_QUESTION_IDS = [
     "explain-02",
     "retrieve-01",
@@ -374,7 +379,7 @@ def index():
     return render_template(
         "index.html",
         rows=model_rows(records),
-        models=MODELS,
+        models=MODELS if LOCAL_MODELS_ENABLED else [],
         category_summaries=category_summaries(records),
         evaluation_analysis=markdown_or_blank("evaluation/ANALYSIS.md"),
         pipeline_analysis=markdown_or_blank("evaluation/RAG_PIPELINE_ANALYSIS.md"),
@@ -426,6 +431,9 @@ def create_analysis():
         if not (req.description.strip() or req.diff.strip() or req.changed_files or req.use_git):
             return jsonify({'error': 'Provide a change description...'}), 400
         config = session_llm(req.model)
+        if not LOCAL_MODELS_ENABLED and config.get('provider') == 'ollama':
+            # No model configured: run the static (graph + rules) analysis without AI review.
+            req.use_llm = False
         req.model = config['model']
         return jsonify(service.submit(req, llm_config=config)), 202
     except ValueError as exc:
@@ -493,7 +501,8 @@ def llm_providers():
     return jsonify({'providers': [{'id': key, 'label': value['label'], 'needs_key': value['needs_key'],
                                    'base_url': value['base_url'], 'recommended': llm.RECOMMENDED.get(key, [])}
                                   for key, value in llm.PROVIDERS.items()],
-                    'benchmark_models': MODELS,
+                    'benchmark_models': MODELS if LOCAL_MODELS_ENABLED else [],
+                    'local_models': LOCAL_MODELS_ENABLED,
                     'active': CREDENTIALS.public(request.codeimpact_session)})
 
 
@@ -715,6 +724,8 @@ def ask():
             configs = [session_llm(model)]
     except ValueError as exc:
         return jsonify({"error": str(exc)}), 400
+    if not LOCAL_MODELS_ENABLED and any(c.get("provider") == "ollama" for c in configs):
+        return jsonify({"error": NO_LOCAL_MODEL_MESSAGE, "code": "model_not_configured"}), 400
     config_by_model = {c["model"]: c for c in configs}
     target_models = list(config_by_model)
     # The legacy RepoPilot service only knows RepoPilot's own index, so it may answer
