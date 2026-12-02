@@ -34,9 +34,9 @@ Preserved workflow: a **trusted local request** (loopback client + loopback Host
 
 Existing test changed (strengthened, not weakened): `tests/test_llm_providers.py::test_unknown_host_is_refused_to_stop_dns_rebinding` asserted *anonymous* 200 for a configured LAN host. It now asserts the host still passes the rebinding guard but gets 401 anonymously and 200 when signed in.
 
-## 2. Browser-level mobile verification — NMV (blocked here)
+## 2. Browser-level mobile verification — partly verified (layout); suite NMV
 
-`tests/test_browser_responsive.py` now has 12 tests (strictest `required` mode): no horizontal overflow at 390/430/768/1280 on all 8 tabs **and** every dashboard section; navigation links; login; CSRF actions across two tabs plus the legacy dashboard's own fetch; reports load and open; Watchdog add/pause/resume/remove; alert mark-read/acknowledge/resolve; backup create/verify/test-recovery; table scrolls inside its frame and chart fits on a phone; offline fallback; no `/api/` or page HTML in Cache Storage; stale-release update via banner. **Not executed** — see blockers. Run: `powershell -ExecutionPolicy Bypass -File deploy\verify_browser.ps1`.
+`tests/test_browser_responsive.py` now has 12 tests (strictest `required` mode): no horizontal overflow at 390/430/768/1280 on all 8 tabs **and** every dashboard section; navigation links; login; CSRF actions across two tabs plus the legacy dashboard's own fetch; reports load and open; Watchdog add/pause/resume/remove; alert mark-read/acknowledge/resolve; backup create/verify/test-recovery; table scrolls inside its frame and chart fits on a phone; offline fallback; no `/api/` or page HTML in Cache Storage; stale-release update via banner. **Suite not executed** — see blockers. Manually verified in a real Chromium on the Windows host: no horizontal overflow at 390/430/768/1280 px across every dashboard section (signed-out view); see `IMPLEMENTATION_TEST_RESULTS.md`. Run: `powershell -ExecutionPolicy Bypass -File deploy\verify_browser.ps1`.
 
 ## 3. PWA — IT (contracts) / NMV (browser) / EXT (real device)
 
@@ -70,3 +70,10 @@ Phase 1 repairs; durable SQLite store; scrypt auth, sessions, CSRF, rate limit; 
 .venv\Scripts\python.exe -m codeimpact.admin create-user admin
 # Production: see DEPLOYMENT.md (waitress on Windows, or Docker + deploy/docker-compose.production.yml)
 ```
+
+## Portable setup (added after publishing 285d27b)
+
+- `setup.bat` (creates `.venv` with Python 3.10–3.12, installs `requirements.txt` + `codeimpact/requirements.txt`, creates the first admin) and `start.bat` (Watchdog window + dashboard). Reviewed, not executed by the assistant.
+- `HOW_TO_START.md`: new quick start for existing clones and new computers, machine-specific path removed, sign-in troubleshooting.
+- Known, deliberately unchanged: the repository still tracks a `.venv/` (3,575 files built on another machine) and 10 `.pyc` files. Untracking them would delete the working `.venv` on computers that already have a clone, so it needs a coordinated clean-up with the repository owner.
+- Dashboard refuses to start when port 5050 is already in use.

@@ -880,7 +880,31 @@ def _development_bind_host():
     return host
 
 
+def _ensure_port_free(host, port):
+    """Refuse to start beside another server on the same port.
+
+    Windows lets a second process bind a port that is already in use, so an older
+    CodeImpact server can silently keep answering the browser with old code and a
+    different account store. Fail loudly instead.
+    """
+    import socket
+
+    probe_host = "127.0.0.1" if host in {"localhost", "0.0.0.0"} else host
+    try:
+        with socket.create_connection((probe_host, port), timeout=1):
+            pass
+    except OSError:
+        return
+    raise SystemExit(
+        f"Port {port} is already in use (often an older CodeImpact server). Stop it first:\n"
+        f"  netstat -ano | findstr :{port}\n"
+        "  taskkill /PID <number in the last column> /F"
+    )
+
+
 if __name__ == "__main__":
     # Only this computer may reach the dashboard: it can use the saved model key.
-    app.run(host=_development_bind_host(), port=5050)
+    _host = _development_bind_host()
+    _ensure_port_free(_host, 5050)
+    app.run(host=_host, port=5050)
 

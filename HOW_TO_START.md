@@ -5,8 +5,57 @@ This guide uses **Windows PowerShell** and Docker Compose, which is the recommen
 Run every command from the repository root:
 
 ```powershell
-cd C:\Users\lenovo\RepoPilot
+cd C:\code\RepoPilot   # or wherever you cloned the repository
 ```
+
+## Quick start: dashboard and mobile command centre (Windows, no Docker)
+
+This runs the main CodeImpact dashboard, including the mobile command centre, directly
+with Python. Ollama is only needed for AI answers and the benchmark models (sections 2-3
+below); everything else works without it. Python 3.10-3.12 is supported (3.13 is not,
+because of the pinned `numpy`).
+
+**A. On a computer that already has a RepoPilot clone**
+
+```powershell
+cd C:\path\to\RepoPilot
+git status                      # commit or stash any local changes first
+git fetch origin
+git checkout feature/unified-mobile-integration
+git pull --ff-only origin feature/unified-mobile-integration
+```
+
+**B. On a computer without a clone**
+
+```powershell
+git clone https://github.com/punyamahajan/RepoPilot.git C:\code\RepoPilot
+cd C:\code\RepoPilot
+git checkout feature/unified-mobile-integration
+```
+
+**Then, in both cases:**
+
+1. Run **`setup.bat`** (double-click it, or `.\setup.bat`). It reuses a working `.venv` (or
+   creates one), installs `requirements.txt` and `codeimpact\requirements.txt`, and - if this
+   computer has no accounts yet - asks you to create the first administrator (password of
+   12+ characters, hidden while typing). It never deletes anything; if it reports that
+   `.venv` does not work on this computer, rename or delete that folder and run it again.
+2. Run **`start.bat`**. It opens the Watchdog worker in its own window and starts the
+   dashboard. Open http://127.0.0.1:5050/#commandCentre and sign in.
+3. Optional: `.venv\Scripts\python.exe -m pytest -q` - all tests should pass; the 12
+   browser tests are skipped unless Playwright is installed
+   (`powershell -ExecutionPolicy Bypass -File deploy\verify_browser.ps1` runs them).
+
+Accounts, reports and backups live in `.codeimpact\` on each computer and are **not** in
+Git, so every computer needs its own account. Manage accounts with
+`.venv\Scripts\python.exe -m codeimpact.admin list-users | create-user <name> | set-password <name>`.
+
+With Docker instead (`docker compose up -d --build`, sections below), the dashboard requires
+a login even from the same computer; create the account with
+`docker compose exec dashboard python -m codeimpact.admin create-user admin`.
+Phone testing, remote access and production setup: see `DEPLOYMENT.md`.
+
+The rest of this guide covers the full Docker stack (RAG services, evaluation, Ollama).
 
 ## 1. Prerequisites
 
@@ -198,7 +247,7 @@ This does not delete the host files under `data`, `evaluation`, or `reports`.
 After the first successful setup, the usual startup is only:
 
 ```powershell
-cd C:\Users\lenovo\RepoPilot
+cd C:\code\RepoPilot   # or wherever you cloned the repository
 ollama list
 docker compose up -d
 docker compose ps
@@ -248,6 +297,22 @@ curl.exe http://localhost:5001/health
 ### A port is already in use
 
 RepoPilot requires ports `5000`, `5001`, and `5050`. Stop the program using the conflicting port, or change the host-side port in `docker-compose.yml` and rebuild.
+
+### Sign-in says "Invalid username or password" for an account you just created
+
+An older dashboard process is probably still answering on port 5050 (Windows allows two
+servers on one port). The current dashboard refuses to start in that case, but a server
+started before this check existed will not. Stop every process on the port, then run
+`start.bat` again:
+
+```powershell
+netstat -ano | findstr :5050
+taskkill /PID <number in the last column> /F
+```
+
+If it still fails, reset the password on this computer:
+`.venv\Scripts\python.exe -m codeimpact.admin set-password admin`.
+After 5 failed attempts in a minute, sign-in is paused for a minute.
 
 ### A container exits or never becomes healthy
 

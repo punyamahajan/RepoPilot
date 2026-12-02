@@ -257,3 +257,18 @@ def test_development_server_refuses_non_loopback_binds(monkeypatch, host, allowe
     else:
         with pytest.raises(SystemExit):
             _development_bind_host()
+
+
+def test_dashboard_refuses_to_start_beside_another_server_on_its_port():
+    import socket
+    from dashboard.app import _ensure_port_free
+    with socket.socket() as listener:
+        listener.bind(("127.0.0.1", 0))
+        listener.listen()
+        busy = listener.getsockname()[1]
+        with pytest.raises(SystemExit, match="already in use"):
+            _ensure_port_free("127.0.0.1", busy)
+    with socket.socket() as free:
+        free.bind(("127.0.0.1", 0))
+        unused = free.getsockname()[1]
+    _ensure_port_free("127.0.0.1", unused)  # nothing listening: no error

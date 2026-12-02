@@ -37,3 +37,18 @@ Modified existing tests: `tests/test_llm_providers.py` (one assertion strengthen
 ## Not run
 
 Playwright browser suite, real phone install, Docker/Caddy/TLS, real ntfy or network-share destinations, Web Push (not implemented).
+
+## Live checks on the Windows host (2026-12-02 evening)
+
+Real Chromium (Claude desktop app browser pane, Chrome 156) against the dashboard started with
+`.venv\Scripts\python.exe dashboard\app.py` on this PC. Not signed in (no credentials were used).
+
+- Server on current code: `/ready` new format, state dir `C:\code\RepoPilot\.codeimpact`, all startup checks ok, service-worker release hash `3b1d794da0e10cc8`, `X-Frame-Options: DENY`.
+- **No horizontal overflow** (document width = viewport, zero overflowing elements) at **390, 430, 768, 1280 px**, measured after scrolling to every section (`#qa`, `#impact`, `#eval`, `#guardrails`, `#commandCentre`). Original defect was 622 px at 390 px. At 430 px the benchmark table fits its 346 px frame and the chart is 302 px wide.
+- All page, static and API requests returned 200; saved reports loaded.
+- Service worker: script parses, correct MIME/scope, all pre-cached assets 200, but registration fails **in the embedded pane** ("unknown error when fetching the script", alongside `ERR_CERT_AUTHORITY_INVALID`; Google Fonts also fails there). Attributed to the pane's network environment; must be confirmed in regular Chrome/Edge.
+- Not covered: command-centre tabs while signed in, offline mode, installation, real phone.
+
+Incident: sign-in failed because a dashboard process started earlier in the day was still answering on port 5050 with old code and a different account store. Fixed by stopping it; `dashboard/app.py` now refuses to start when the port is already in use (test: `test_dashboard_refuses_to_start_beside_another_server_on_its_port`).
+
+`setup.bat` / `start.bat`: reviewed, **not executed** (no Windows shell available to the assistant).
